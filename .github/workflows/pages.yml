@@ -1,4 +1,4 @@
-name: Deploy Porto Metro Tycoon
+name: Deploy MERGE
 on:
   push:
     branches: [main]
