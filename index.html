@@ -9,7 +9,7 @@
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#091525eF;position:sticky;top:0;z-index:5}
 .brand{font-weight:850;letter-spacing:.08em}.brand span{color:var(--cyan)}.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px}.stat b{color:var(--green);margin-left:5px}
 main{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px}.panel{background:linear-gradient(150deg,#122238,#0d192a);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead h2{font-size:15px;margin:0}.tag{font-size:11px;color:var(--cyan);border:1px solid #23616d;padding:3px 8px;border-radius:20px}
-#mapwrap{padding:10px;background:#0a1727}.mapstage{position:relative;width:100%;aspect-ratio:624/1000;background:#e8e8e2;border-radius:12px;overflow:hidden}.mapbase{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.map{position:absolute;inset:0;width:100%;height:100%;display:block;min-height:0}.map .station text{display:none}.map .station circle{fill:#fff;stroke:#10283b;stroke-width:3}.map .station.owned circle{fill:#25d9e8;stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 5px #25d9e8)}.map .ownedtrack{fill:none;stroke:#25d9e8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #25d9e8)}.map .track{display:none}.map text{font-family:system-ui,sans-serif}.water{fill:#0c2638}.land{fill:#12243a}.road{fill:none;stroke:#263b53;stroke-width:3;stroke-dasharray:3 9}.track{fill:none;stroke:#38516b;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.ownedtrack{fill:none;stroke:var(--cyan);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.station{cursor:pointer}.station circle{fill:#172b42;stroke:#839ab4;stroke-width:3}.station.owned circle{fill:var(--cyan);stroke:#d9fcff;stroke-width:3}.station text{fill:#e9f4ff;font-size:12px;font-weight:650;paint-order:stroke;stroke:#0c1a2a;stroke-width:4px;stroke-linejoin:round}.station .state{fill:var(--muted);font-size:9px;font-weight:500}.train{fill:var(--gold);stroke:#fff2c7;stroke-width:2}.mapnote{padding:10px 14px;color:var(--muted);font-size:12px}
+#mapwrap{padding:10px;background:#0a1727}.map{width:100%;height:auto;display:block;min-height:0;border-radius:10px;background:#e9e9e5}#mapStations text{font:700 13px system-ui,sans-serif;fill:#172638;paint-order:stroke;stroke:#e9e9e5;stroke-width:4px;stroke-linejoin:round}#mapStations circle{fill:#fff;stroke:#172638;stroke-width:2.5}#mapStations .owned circle{fill:#25d9e8;stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 4px #25d9e8)}#mapStations .locked{opacity:.55}.map text{font-family:system-ui,sans-serif}.water{fill:#0c2638}.land{fill:#12243a}.road{fill:none;stroke:#263b53;stroke-width:3;stroke-dasharray:3 9}.track{fill:none;stroke:#38516b;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.ownedtrack{fill:none;stroke:var(--cyan);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.station{cursor:pointer}.station circle{fill:#172b42;stroke:#839ab4;stroke-width:3}.station.owned circle{fill:var(--cyan);stroke:#d9fcff;stroke-width:3}.station text{fill:#e9f4ff;font-size:12px;font-weight:650;paint-order:stroke;stroke:#0c1a2a;stroke-width:4px;stroke-linejoin:round}.station .state{fill:var(--muted);font-size:9px;font-weight:500}.train{fill:var(--gold);stroke:#fff2c7;stroke-width:2}.mapnote{padding:10px 14px;color:var(--muted);font-size:12px}
 .tabs{display:flex;border-bottom:1px solid var(--line)}.tab{flex:1;background:none;color:var(--muted);border:0;padding:13px 5px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);box-shadow:inset 0 -2px var(--cyan)}
 .content{padding:16px}.section{margin-bottom:19px}.section h3{margin:0 0 8px;font-size:13px;color:#b9cce2}.big{font-size:24px;font-weight:800}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.btn{width:100%;border:0;border-radius:10px;padding:11px 13px;background:var(--cyan);color:#06202a;font-weight:800;cursor:pointer;margin-top:8px}.btn.secondary{background:#203650;color:#dcecff;border:1px solid #38516d}.btn:disabled{opacity:.38;cursor:not-allowed}.meter{height:8px;background:#20344c;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;background:var(--green);width:10%}.price{color:var(--gold);font-weight:750}.notice{padding:10px;border:1px solid #28546a;background:#102b3c;border-radius:10px;color:#bdeff3;font-size:12px;margin-top:10px}
 input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:#0b192a;border:1px solid var(--line);padding:11px;border-radius:10px}.tile small{color:var(--muted);display:block}.tile strong{font-size:18px}.positive{color:var(--green)}.negative{color:#ff9b9b}
@@ -20,28 +20,48 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-
 <header><div class="brand">PORTO <span>METRO</span> TYCOON <div class="muted">Build your network · 2026</div></div><div class="stats"><div class="stat">CASH <b id="cash">€25,000</b></div><div class="stat">PASSENGERS <b id="pax">0</b></div><div class="stat">STATIONS <b id="stationCount">1 / 10</b></div><div class="stat">DAILY PROFIT <b id="profit">€0</b></div></div></header>
 <main>
 <section class="panel"><div class="panelhead"><h2>NETWORK MAP · PORTO</h2><span class="tag">PORTO METRO · SCHEMATIC</span></div>
-<div id="mapwrap"><div class="mapstage"><img class="mapbase" src="https://metrodoporto.org/wp-content/uploads/2026/10/plano-metro-porto-min-scaled.png" alt="Mapa da rede do Metro do Porto, com as linhas e estações nas posições do plano de referência"></div></div>
-<div class="mapnote">Mapa de referência: plano da rede do Metro do Porto, por Goran tek-en, CC BY-SA 4.0, via Wikimedia Commons. As posições seguem este mapa esquemático; não representa a geometria exata das vias. A economia e os passageiros são simulados.</div>
-</section>
+<div id="mapwrap"><svg id="metroMap" class="map" viewBox="0 0 958 1537" role="img" aria-label="Mapa esquemático vetorial da rede do Metro do Porto">
+<rect width="958" height="1537" fill="#e9e9e5"/>
+<path d="M0 0H190L170 150 220 300 180 480 210 650 190 820 245 970 230 1150 300 1320 250 1537H0Z" fill="#c9eaff"/>
+<path d="M190 0L170 150 220 300 180 480 210 650 190 820 245 970 230 1150 300 1320 250 1537" fill="none" stroke="#61a9d8" stroke-width="2"/>
+<path d="M15 0 C0 160 60 230 80 350 S130 520 100 650 S130 820 170 930 S190 1150 250 1300" fill="none" stroke="#b6dcf0" stroke-width="2"/>
+<g opacity=".35" stroke="#d7c9a9" stroke-width="4" fill="none"><path d="M150 0L350 300 300 600 420 850 350 1100 600 1537"/><path d="M0 750L958 740M0 900L958 900M0 1100L958 1100M300 0L500 1537"/></g>
+<g id="allTracks" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M270 990 L298 1007 L282 1028 L300 1049 L298 1065 L369 1040 L421 1045 L424 1008 L439 985 L467 971 L469 957 L460 930 L466 900 L475 850 L470 800 L466 760 L460 720 L455 680 L450 640 L445 600 L440 560 L430 520 L420 480 L410 440 L400 400 L390 360" stroke="#10a9dc" stroke-width="8"/>
+<path d="M78 62 L112 105 L142 155 L180 205 L190 260 L210 310 L220 365 L245 420 L275 470 L300 520 L330 570 L360 620 L390 675 L420 720 L450 760 L460 800 L466 850 L470 900 L475 950 L480 990 L490 1035 L515 1080 L540 1110 L565 1130 L610 1155 L640 1170 L675 1185 L700 1200 L735 1175 L740 1140" stroke="#d92932" stroke-width="7"/>
+<path d="M605 605 L600 650 L560 680 L550 720 L575 775 L550 810 L525 850 L510 900 L490 935 L475 970 L466 1000 L470 1040 L515 1080 L540 1110 L565 1130 L610 1155 L640 1170 L675 1185 L700 1200 L735 1175" stroke="#76b82a" stroke-width="7"/>
+<path d="M650 990 L660 1030 L665 1080 L650 1120 L640 1170 L650 1230 L645 1280 L650 1330 L680 1380 L715 1410" stroke="#f0c419" stroke-width="7"/>
+<path d="M410 760 L430 755 L450 760 L466 800 L470 850 L475 900 L480 950 L490 990 L515 1080 L540 1110 L565 1130 L610 1155 L640 1170 L675 1185 L700 1200 L735 1175" stroke="#8d57d6" stroke-width="6"/>
+<path d="M820 1080 L860 1060 L880 1090 L860 1125 L820 1140 L790 1170 L770 1200 L740 1140 L735 1175 L700 1200 L675 1185 L640 1170 L610 1155 L565 1130 L540 1110 L515 1080 L490 1035 L475 970" stroke="#f28a20" stroke-width="7"/>
+</g>
+<g id="mapStations"></g>
+<g fill="#15283a" font-family="system-ui,sans-serif" font-size="16" font-weight="700">
+<text x="20" y="35">PÓVOA DE VARZIM</text><text x="610" y="590">ISMAI</text><text x="650" y="985">HOSPITAL SÃO JOÃO</text><text x="805" y="1050">FÂNZERES</text><text x="730" y="1510">VILA D'ESTE</text>
+</g>
+</svg></div>
+<div class="mapnote">Mapa redesenhado em SVG com as posições relativas e curvas do plano de rede de referência. Os traçados são esquemáticos, não coordenadas GPS. Economia e procura são simuladas.</div></section>
 <aside class="panel"><div class="tabs"><button class="tab active" data-tab="network">NETWORK</button><button class="tab" data-tab="fleet">FLEET</button><button class="tab" data-tab="finances">FINANCES</button></div><div id="panelContent" class="content"></div></aside>
 </main>
 <script>
 const stations=[
-{name:"Senhor de Matosinhos",x:207,y:644,cost:0},
-{name:"Mercado",x:198,y:660,cost:3500},
-{name:"Brito Capelo",x:183,y:674,cost:4200},
-{name:"Matosinhos Sul",x:177,y:688,cost:4800},
-{name:"Câmara de Matosinhos",x:168,y:697,cost:5500},
-{name:"Parque Real",x:253,y:692,cost:6200},
-{name:"Pedro Hispano",x:274,y:691,cost:7000},
-{name:"Estádio do Mar",x:289,y:658,cost:7600},
-{name:"Vasco da Gama",x:247,y:664,cost:8200},
-{name:"Senhora da Hora",x:340,y:647,cost:9500}
+{name:"Senhor de Matosinhos",x:270,y:990,cost:0,dx:12,dy:-12},
+{name:"Mercado",x:298,y:1007,cost:3500,dx:-6,dy:24},
+{name:"Brito Capelo",x:282,y:1028,cost:4200,dx:-70,dy:7},
+{name:"Matosinhos Sul",x:300,y:1049,cost:4800,dx:-70,dy:14},
+{name:"Câmara de Matosinhos",x:298,y:1065,cost:5500,dx:-95,dy:20},
+{name:"Parque Real",x:369,y:1040,cost:6200,dx:-45,dy:24},
+{name:"Pedro Hispano",x:421,y:1045,cost:7000,dx:-30,dy:24},
+{name:"Estádio do Mar",x:424,y:1008,cost:7600,dx:-55,dy:15},
+{name:"Vasco da Gama",x:439,y:985,cost:8200,dx:-55,dy:-10},
+{name:"Senhora da Hora",x:467,y:971,cost:9500,dx:18,dy:-2}
 ];
 let cash=25000,owned=1,trains=1,fare=1.4,day=1,passengers=0,revenue=0,operating=0,upgrade=0,tab="network",trainStep=0;
 const euro=n=>"€"+Math.round(n).toLocaleString("en-GB");
 const $=id=>document.getElementById(id);
-function drawMap(){ $("stationCount").textContent=owned+" / "+stations.length; }
+function drawMap(){
+ $("mapStations").innerHTML=stations.map((s,i)=>'<g class="'+(i<owned?'owned':'locked')+'" transform="translate('+s.x+' '+s.y+')"><circle r="6"/><text x="'+s.dx+'" y="'+s.dy+'">'+s.name+'</text></g>').join("");
+ $("stationCount").textContent=owned+" / "+stations.length;
+}
 function update(){
  $("cash").textContent=euro(cash);$("pax").textContent=passengers.toLocaleString("en-GB");$("profit").textContent=euro(revenue-operating);
  drawMap();renderPanel();
