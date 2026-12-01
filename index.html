@@ -9,11 +9,11 @@
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#091525eF;position:sticky;top:0;z-index:5}
 .brand{font-weight:850;letter-spacing:.08em}.brand span{color:var(--cyan)}.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px}.stat b{color:var(--green);margin-left:5px}
 main{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px}.panel{background:linear-gradient(150deg,#122238,#0d192a);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead h2{font-size:15px;margin:0}.tag{font-size:11px;color:var(--cyan);border:1px solid #23616d;padding:3px 8px;border-radius:20px}
-#mapwrap{padding:10px;background:#0a1727}.map{width:100%;height:min(78vh,900px);min-height:560px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#eef0ed;overflow:auto}.network-map-image{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;object-position:center}.mapnote{padding:10px 14px;color:var(--muted);font-size:12px;text-align:center}
+#mapwrap{padding:10px;background:#0a1727}.map{position:relative;width:100%;height:min(78vh,900px);min-height:560px;display:block;border-radius:10px;background:#eef0ed;overflow:hidden}.network-map-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center}.route-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.route-underlay{fill:none;stroke:#ffffff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.95}.route-active{fill:none;stroke:#00d9f5;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #003b57)}.route-stop{fill:#fff;stroke:#172b42;stroke-width:3}.route-stop.owned{fill:#00d9f5;stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 4px #00d9f5)}.mapnote{padding:10px 14px;color:var(--muted);font-size:12px;text-align:center}
 .tabs{display:flex;border-bottom:1px solid var(--line)}.tab{flex:1;background:none;color:var(--muted);border:0;padding:13px 5px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);box-shadow:inset 0 -2px var(--cyan)}
 .content{padding:16px}.section{margin-bottom:19px}.section h3{margin:0 0 8px;font-size:13px;color:#b9cce2}.big{font-size:24px;font-weight:800}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.btn{width:100%;border:0;border-radius:10px;padding:11px 13px;background:var(--cyan);color:#06202a;font-weight:800;cursor:pointer;margin-top:8px}.btn.secondary{background:#203650;color:#dcecff;border:1px solid #38516d}.btn:disabled{opacity:.38;cursor:not-allowed}.meter{height:8px;background:#20344c;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;background:var(--green);width:10%}.price{color:var(--gold);font-weight:750}.notice{padding:10px;border:1px solid #28546a;background:#102b3c;border-radius:10px;color:#bdeff3;font-size:12px;margin-top:10px}
 input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:#0b192a;border:1px solid var(--line);padding:11px;border-radius:10px}.tile small{color:var(--muted);display:block}.tile strong{font-size:18px}.positive{color:var(--green)}.negative{color:#ff9b9b}
-@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}header{align-items:flex-start;flex-direction:column;padding:12px}.stats{width:100%}.stat{flex:1;text-align:center}.map{height:74vh;min-height:520px}.network-map-image{width:100%;height:auto;max-height:100%;object-fit:contain}}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}header{align-items:flex-start;flex-direction:column;padding:12px}.stats{width:100%}.stat{flex:1;text-align:center}.map{height:74vh;min-height:520px}.network-map-image{width:100%;height:100%;object-fit:contain}}
 </style>
 
 </head>
@@ -21,7 +21,23 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-
 <header><div class="brand">PORTO <span>METRO</span> TYCOON <div class="muted">Build your network · 2026</div></div><div class="stats"><div class="stat">CASH <b id="cash">€25,000</b></div><div class="stat">PASSENGERS <b id="pax">0</b></div><div class="stat">STATIONS <b id="stationCount">1 / 10</b></div><div class="stat">DAILY PROFIT <b id="profit">€0</b></div></div></header>
 <main>
 <section class="panel"><div class="panelhead"><h2>NETWORK MAP · PORTO</h2><span class="tag">OFFICIAL NETWORK DIAGRAM · 6 LINES</span></div>
-<div id="mapwrap"><div id="metroMap" class="map" role="img" aria-label="Diagrama da rede do Metro do Porto com as seis linhas"><img class="network-map-image" src="https://metrodoporto.org/wp-content/uploads/2026/10/plano-metro-porto-min-scaled.png" alt="Mapa das seis linhas do Metro do Porto e respetivas estações"></div>
+<div id="mapwrap"><div id="metroMap" class="map" role="img" aria-label="Diagrama da rede do Metro do Porto com a progressão da Linha A">
+<img class="network-map-image" src="https://metrodoporto.org/wp-content/uploads/2026/10/plano-metro-porto-min-scaled.png" alt="Mapa das seis linhas do Metro do Porto e respetivas estações">
+<svg class="route-overlay" viewBox="0 0 624 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<path class="route-underlay" d="M228 644 L216 648 L202 652 L193 660 L184 670 L178 681 L177 688 L187 691 L202 692 L218 692 L232 690 L247 688 L260 684 L270 674 L278 666 L288 658 L297 648"/>
+<path id="routeProgress" class="route-active" d="M228 644 L216 648 L202 652 L193 660 L184 670 L178 681 L177 688 L187 691 L202 692 L218 692 L232 690 L247 688 L260 684 L270 674 L278 666 L288 658 L297 648" />
+<g id="routeStations">
+<circle class="route-stop owned" cx="228" cy="644" r="7"/>
+<circle class="route-stop" cx="202" cy="652" r="6"/>
+<circle class="route-stop" cx="184" cy="670" r="6"/>
+<circle class="route-stop" cx="177" cy="688" r="6"/>
+<circle class="route-stop" cx="202" cy="692" r="6"/>
+<circle class="route-stop" cx="232" cy="690" r="6"/>
+<circle class="route-stop" cx="260" cy="684" r="6"/>
+<circle class="route-stop" cx="278" cy="666" r="6"/>
+<circle class="route-stop" cx="288" cy="658" r="6"/>
+<circle class="route-stop" cx="297" cy="648" r="6"/>
+</g></svg></div>
 <div class="map-sketch" hidden>
  <div class="row"><b style="font-size:12px;color:#dcecff">LINE A · ROUTE SKETCH</b><span class="muted">Station order</span></div>
  <svg viewBox="0 0 900 160" role="img" aria-label="Esboço da sequência das dez primeiras estações da Linha A">
@@ -50,7 +66,12 @@ const stations=[
 let cash=25000,owned=1,trains=1,fare=1.4,day=1,passengers=0,revenue=0,operating=0,upgrade=0,tab="network",trainStep=0;
 const euro=n=>"€"+Math.round(n).toLocaleString("en-GB");
 const $=id=>document.getElementById(id);
-function drawMap(){ $("stationCount").textContent=owned+" / "+stations.length; }
+function drawMap(){
+ $("stationCount").textContent=owned+" / "+stations.length;
+ const line=$("routeProgress"),dots=[...document.querySelectorAll("#routeStations circle")];
+ if(line&&line.getTotalLength){const length=line.getTotalLength();const ratio=(owned<=1?0:(owned-1)/(stations.length-1));line.style.strokeDasharray=(length*ratio)+" "+length;}
+ dots.forEach((dot,i)=>{dot.classList.toggle("owned",i<owned);});
+}
 function update(){
  $("cash").textContent=euro(cash);$("pax").textContent=passengers.toLocaleString("en-GB");$("profit").textContent=euro(revenue-operating);
  drawMap();renderPanel();
