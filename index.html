@@ -82,6 +82,9 @@ function buy(i){
 }
 function tick(){
  money+=owned[0];
+ // White is the starting resource, so White generators must create it
+ // as well as money; otherwise Green can never be purchased.
+ stock[0]+=owned[0];
  for(let i=1;i<levels.length;i++)stock[i-1]+=owned[i];
  render();
 }
