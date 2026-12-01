@@ -28,6 +28,9 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .level-owned{font-size:12px;color:#c5ccda}
 .buy{width:100%;border:0;border-radius:9px;padding:10px 3px;font-weight:900;font-size:12px;cursor:pointer;background:var(--level-color);color:var(--button-text,#101218);min-height:40px}
 .buy:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(.55)}
+.upgrade{width:100%;border:1px solid #59647a;background:#252d3d;color:#eef2fa;border-radius:9px;padding:9px 3px;font-weight:800;font-size:11px;cursor:pointer;min-height:38px}
+.upgrade:disabled{opacity:.3;cursor:not-allowed}
+.upgrade-info{font-size:10px;color:#aab4c7;line-height:1.25;min-height:25px}
 .cost{font-size:11px;color:var(--muted);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.25}
 .info{margin-top:20px;border:1px solid var(--line);background:#121722;border-radius:12px;padding:13px 15px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:680px){main{padding:17px 9px}.resources,.levels{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:10px 3px;border-radius:10px;gap:6px}.level-dot{width:20px;height:20px}.level-name{font-size:10px}.level-owned{font-size:10px}.buy{font-size:10px;min-height:36px;padding:8px 1px}.cost{font-size:9px;min-height:28px}}
@@ -55,19 +58,25 @@ const levels=[
  {name:"Purple",color:"#ad70ed",text:"#210d35"}
 ];
 const owned=[0,0,0,0,0,0,0];
+const upgradeLevels=[0,0,0,0,0,0,0];
 let money=10;
 const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
 const costFor=i=>10*Math.pow(1.15,owned[i]);
+const upgradeCostFor=i=>(i===0?25:10)*Math.pow(1.8,upgradeLevels[i]);
+const productionMultiplier=i=>1+upgradeLevels[i]*0.1;
 function render(){
  document.getElementById("money").textContent=moneyFmt(money);
  document.getElementById("moneyRate").textContent="+"+moneyFmt(owned[0])+" / second";
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
    const cost=costFor(i), available=i===0?money:owned[i-1];
    const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
-   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+fmt(owned[i])+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button></div>';
+   const upgradeCost=upgradeCostFor(i), upgradeAvailable=i===0?money:owned[i-1];
+   const upgradeCostLabel=i===0?moneyFmt(upgradeCost):fmt(upgradeCost)+" "+levels[i-1].name;
+   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+fmt(owned[i])+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button><div class="upgrade-info">Production: x'+productionMultiplier(i).toFixed(1)+' · Upgrade Lv. '+upgradeLevels[i]+'</div><button class="upgrade" data-upgrade="'+i+'" '+(upgradeAvailable+1e-9<upgradeCost?'disabled':'')+'>UPGRADE · '+upgradeCostLabel+'</button></div>';
  }).join("");
  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
+ document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
 }
 function buy(i){
  const cost=costFor(i);
@@ -76,10 +85,17 @@ function buy(i){
  owned[i]++;
  render();
 }
+function buyUpgrade(i){
+ const cost=upgradeCostFor(i);
+ if(i===0){if(money<cost)return;money-=cost;}
+ else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
+ upgradeLevels[i]++;
+ render();
+}
 function tick(){
- money+=owned[0];
- // Each higher level produces one unit of the level directly before it.
- for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i];
+ money+=owned[0]*productionMultiplier(0);
+ // Each higher level produces the previous level, boosted by its upgrades.
+ for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*productionMultiplier(i);
  render();
 }
 render();
