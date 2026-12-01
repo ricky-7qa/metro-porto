@@ -150,6 +150,7 @@ function render(){
    const upgradeCostLabel=i===0?moneyFmt(upgradeCost):fmt(upgradeCost)+" "+levels[i-1].name;
    return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+fmt(owned[i])+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button><button class="buy-max" data-buy-max="'+i+'" '+(maxBuy.count<1?'disabled':'')+'>MAX · '+maxBuy.count+'</button><div class="upgrade-info">Production: x'+productionMultiplier(i).toFixed(1)+' · Upgrade Lv. '+upgradeLevels[i]+'</div><button class="upgrade" data-upgrade="'+i+'" '+(upgradeAvailable+1e-9<upgradeCost?'disabled':'')+'>UPGRADE · '+upgradeCostLabel+'</button></div>';
  }).join("");
+ document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
  document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  renderMultipliers();renderAchievements();renderStats();renderPrestige();
