@@ -36,7 +36,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 <body>
 <header>
   <div class="brand">M E R G E</div>
-  <div class="money" id="money">€0</div>
+  <div class="money" id="money">€10</div>
   <div class="rate" id="moneyRate">+€1 / second</div>
 </header>
 <main>
@@ -55,7 +55,7 @@ const levels=[
  {name:"Purple",color:"#ad70ed",text:"#210d35"}
 ];
 const owned=[0,0,0,0,0,0,0];
-let money=0;
+let money=10;
 const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
 const costFor=i=>10*Math.pow(1.15,owned[i]);
