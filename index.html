@@ -55,8 +55,21 @@ function initGeoMap(){
  if(!window.L||geoMap)return;
  geoMap=L.map("metroMap",{scrollWheelZoom:false}).setView([41.1845,-8.674],14);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(geoMap);
- const coords=stations.map(s=>[s.lat,s.lon]);
- L.polyline(coords,{color:"#087da7",weight:6,opacity:.9,lineCap:"round",lineJoin:"round",dashArray:"9 5"}).addTo(geoMap);
+ // Intermediate points trace the bends of the Linha A corridor between stations.
+ // These are a hand-drawn route approximation, not an official rail GIS survey.
+ const route=[
+ [41.18819,-8.68520],
+ [41.18825,-8.68710],[41.18795,-8.68920],[41.18770,-8.69110],[41.18748,-8.69339],
+ [41.18645,-8.69305],[41.18535,-8.69255],[41.18445,-8.69205],[41.18384,-8.69144],
+ [41.18265,-8.69055],[41.18155,-8.68955],[41.18014,-8.68860],
+ [41.17980,-8.68660],[41.17990,-8.68435],[41.18020,-8.68255],[41.18065,-8.68125],
+ [41.18005,-8.67915],[41.17955,-8.67630],[41.17907,-8.67357],
+ [41.17945,-8.67175],[41.17990,-8.66915],[41.18034,-8.66625],
+ [41.18130,-8.66495],[41.18305,-8.66335],[41.18574,-8.66122],
+ [41.18735,-8.66065],[41.18905,-8.66040],[41.19030,-8.66103],
+ [41.18970,-8.65940],[41.18895,-8.65715],[41.18808,-8.65451]
+ ];
+ L.polyline(route,{color:"#087da7",weight:6,opacity:.95,lineCap:"round",lineJoin:"round"}).addTo(geoMap);
  geoMarkers=stations.map((s,i)=>L.circleMarker([s.lat,s.lon],{radius:8,color:"#ffffff",weight:2,fillColor:i<owned?"#12b9d1":"#64748b",fillOpacity:1}).addTo(geoMap).bindPopup("<b>"+s.name+"</b><br>"+(i<owned?"Owned station":"Locked station")));
  geoMap.fitBounds(L.latLngBounds(coords).pad(.18));
  setTimeout(()=>geoMap.invalidateSize(),150);
