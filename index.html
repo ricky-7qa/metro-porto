@@ -65,7 +65,7 @@ function render(){
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
    const cost=costFor(i), available=i===0?money:owned[i-1];
    const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
-   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+owned[i]+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button></div>';
+   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+owned[i].toFixed(1)+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button></div>';
  }).join("");
  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
 }
