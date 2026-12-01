@@ -61,7 +61,7 @@ const stock=[0,0,0,0,0,0,0];
 let money=0;
 const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
-const costFor=i=>10*Math.pow(1.15,owned[i]);
+const costFor=i=>10*Math.pow(1.15,Math.max(0,owned[i]-(i===0?1:0)));
 function render(){
  document.getElementById("money").textContent=moneyFmt(money);
  document.getElementById("moneyRate").textContent="+"+moneyFmt(owned[0])+" / second";
@@ -75,16 +75,14 @@ function render(){
 }
 function buy(i){
  const cost=costFor(i);
- if(i===0){if(money<cost)return;money-=cost;}
+ if(i===0){if(money<cost)return;money-=cost;stock[0]++;}
  else {if(stock[i-1]<cost)return;stock[i-1]-=cost;}
  owned[i]++;
  render();
 }
 function tick(){
  money+=owned[0];
- // White is the starting resource, so White generators must create it
- // as well as money; otherwise Green can never be purchased.
- stock[0]+=owned[0];
+ // Each level produces the resource immediately before it.
  for(let i=1;i<levels.length;i++)stock[i-1]+=owned[i];
  render();
 }
