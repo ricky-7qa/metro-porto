@@ -101,9 +101,9 @@ const achievements=[
  {id:"purple100",name:"Master Merger",desc:"Own 100 Purple.",check:s=>s.owned[6]>=100}
 ];
 const multiplierOffers=[
- {name:"Double Production",desc:"Multiply all production by x2.",factor:2,cost:1000},
- {name:"Super Production",desc:"Multiply all production by x5.",factor:5,cost:25000},
- {name:"Mega Production",desc:"Multiply all production by x10.",factor:10,cost:250000}
+ {name:"Production Boost I",desc:"Increase all production by 50%.",factor:1.5,cost:10000},
+ {name:"Production Boost II",desc:"Double all production.",factor:2,cost:100000},
+ {name:"Production Boost III",desc:"Triple all production.",factor:3,cost:1000000}
 ];
 const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[]});
 let state=freshState();
