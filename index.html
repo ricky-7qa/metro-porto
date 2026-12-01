@@ -25,19 +25,21 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .resource-count{font-size:20px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .resource-rate{font-size:11px;color:var(--muted);margin-top:1px}
 .levels{display:grid;grid-template-columns:1fr;gap:9px}
-.level{min-width:0;border:1px solid var(--line);background:linear-gradient(160deg,#1b202c,#121620);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:55px 28px minmax(65px,1fr) 78px 110px 76px minmax(105px,1fr) 145px;align-items:center;text-align:center;gap:9px}
+.level{min-width:0;border:1px solid var(--line);background:linear-gradient(160deg,#1b202c,#121620);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:55px 28px minmax(65px,1fr) 78px 110px 76px 76px minmax(105px,1fr) 145px;align-items:center;text-align:center;gap:9px}
 .level-number{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:850}
 .level-dot{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff55;box-shadow:0 3px 12px #0005}
 .level-name{font-weight:850;font-size:13px}
 .level-owned{font-size:12px;color:#c5ccda}
 .buy{width:100%;border:0;border-radius:9px;padding:10px 3px;font-weight:900;font-size:12px;cursor:pointer;background:var(--level-color);color:var(--button-text,#101218);min-height:40px}
 .buy:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(.55)}
+.buy-max{width:100%;border:1px solid #6b91a8;background:#1b3442;color:#bcecff;border-radius:9px;padding:9px 2px;font-weight:900;font-size:10px;cursor:pointer;min-height:40px}
+.buy-max:disabled{opacity:.3;cursor:not-allowed}
 .upgrade{width:100%;border:1px solid #59647a;background:#252d3d;color:#eef2fa;border-radius:9px;padding:9px 3px;font-weight:800;font-size:11px;cursor:pointer;min-height:38px}
 .upgrade:disabled{opacity:.3;cursor:not-allowed}
 .upgrade-info{font-size:10px;color:#aab4c7;line-height:1.25;min-height:25px;display:flex;align-items:center;justify-content:center}
 .cost{font-size:11px;color:var(--muted);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.25}
 .info{margin-top:20px;border:1px solid var(--line);background:#121722;border-radius:12px;padding:13px 15px;color:var(--muted);font-size:12px;text-align:center}
-@media(max-width:680px){main{padding:17px 9px}.resources{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:7px 6px;border-radius:10px;gap:4px;grid-template-columns:27px 18px minmax(38px,1fr) 43px minmax(54px,1fr) 66px}.level-number{font-size:8px;letter-spacing:0}.level-dot{width:17px;height:17px}.level-name{font-size:10px}.level-owned{font-size:9px}.cost{font-size:9px;min-height:0;overflow-wrap:anywhere}.buy{font-size:9px;min-height:32px;padding:5px 1px}.upgrade{grid-column:4/7;font-size:9px;min-height:32px;padding:5px 1px}.upgrade-info{grid-column:1/4;font-size:8px;min-height:0;justify-content:flex-start}}
+@media(max-width:680px){main{padding:17px 9px}.resources{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:7px 6px;border-radius:10px;gap:4px;grid-template-columns:27px 18px minmax(38px,1fr) 43px minmax(48px,1fr) 58px 58px}.level-number{font-size:8px;letter-spacing:0}.level-dot{width:17px;height:17px}.level-name{font-size:10px}.level-owned{font-size:9px}.cost{font-size:9px;min-height:0;overflow-wrap:anywhere}.buy{font-size:9px;min-height:32px;padding:5px 1px}.buy-max{font-size:8px;min-height:32px;padding:5px 1px}.upgrade{grid-column:4/8;font-size:9px;min-height:32px;padding:5px 1px}.upgrade-info{grid-column:1/4;font-size:8px;min-height:0;justify-content:flex-start}}
 
 .panel-section{margin-top:24px;border:1px solid var(--line);background:linear-gradient(160deg,#171d29,#111620);border-radius:14px;padding:15px}
 .panel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -120,6 +122,16 @@ let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
 const costFor=i=>10*Math.pow(1.15,owned[i]);
+function maxBuyFor(i){
+ const available=i===0?money:owned[i-1];
+ const firstCost=costFor(i);
+ if(available+1e-9<firstCost)return {count:0,total:0};
+ let count=Math.max(0,Math.floor(Math.log1p(available*0.15/firstCost)/Math.log(1.15)));
+ let total=firstCost*(Math.pow(1.15,count)-1)/0.15;
+ while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(1.15,count)-1)/0.15;}
+ while(firstCost*Math.pow(1.15,count)<=available-total+1e-7){total+=firstCost*Math.pow(1.15,count);count++;}
+ return {count,total};
+}
 const upgradeCostFor=i=>(i===0?25:10)*Math.pow(1.8,upgradeLevels[i]);
 const productionMultiplier=i=>1+upgradeLevels[i]*0.1;
 const achievementBonus=()=>1+state.achievements.length*0.01;
@@ -133,11 +145,12 @@ function render(){
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
    const cost=costFor(i), available=i===0?money:owned[i-1];
    const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
+   const maxBuy=maxBuyFor(i);
    const upgradeCost=upgradeCostFor(i), upgradeAvailable=i===0?money:owned[i-1];
    const upgradeCostLabel=i===0?moneyFmt(upgradeCost):fmt(upgradeCost)+" "+levels[i-1].name;
-   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+fmt(owned[i])+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button><div class="upgrade-info">Production: x'+productionMultiplier(i).toFixed(1)+' · Upgrade Lv. '+upgradeLevels[i]+'</div><button class="upgrade" data-upgrade="'+i+'" '+(upgradeAvailable+1e-9<upgradeCost?'disabled':'')+'>UPGRADE · '+upgradeCostLabel+'</button></div>';
+   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+fmt(owned[i])+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button><button class="buy-max" data-buy-max="'+i+'" '+(maxBuy.count<1?'disabled':'')+'>MAX · '+maxBuy.count+'</button><div class="upgrade-info">Production: x'+productionMultiplier(i).toFixed(1)+' · Upgrade Lv. '+upgradeLevels[i]+'</div><button class="upgrade" data-upgrade="'+i+'" '+(upgradeAvailable+1e-9<upgradeCost?'disabled':'')+'>UPGRADE · '+upgradeCostLabel+'</button></div>';
  }).join("");
- document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
+ document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  renderMultipliers();renderAchievements();renderStats();renderPrestige();
 }
@@ -146,6 +159,13 @@ function buy(i){
  if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
  owned[i]++;state.totalPurchases++;render();save();
+}
+function buyMax(i){
+ const {count,total}=maxBuyFor(i);
+ if(count<1)return;
+ if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
+ else owned[i-1]=Math.max(0,owned[i-1]-total);
+ owned[i]+=count;state.totalPurchases+=count;render();save();
 }
 function buyUpgrade(i){
  const cost=upgradeCostFor(i);
