@@ -56,32 +56,33 @@ const levels=[
  {name:"Blue",color:"#4c8dff",text:"#081a38"},
  {name:"Purple",color:"#ad70ed",text:"#210d35"}
 ];
-const owned=[1,0,0,0,0,0,0];
-const stock=[0,0,0,0,0,0,0];
+const owned=[0,0,0,0,0,0,0];
+const stock=[1,0,0,0,0,0,0];
+const purchased=[1,0,0,0,0,0,0];
 let money=0;
 const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
-const costFor=i=>10*Math.pow(1.15,Math.max(0,owned[i]-(i===0?1:0)));
+const costFor=i=>10*Math.pow(1.15,Math.max(0,purchased[i]-(i===0?1:0)));
 function render(){
  document.getElementById("money").textContent=moneyFmt(money);
- document.getElementById("moneyRate").textContent="+"+moneyFmt(owned[0])+" / second";
- document.getElementById("resources").innerHTML=levels.map((l,i)=>'<div class="resource"><div class="resource-name"><span class="swatch" style="background:'+l.color+'"></span>'+l.name+'</div><div class="resource-count">'+(fmt(stock[i]))+'</div><div class="resource-rate">+'+fmt(owned[i])+' / sec</div></div>').join("");
+ document.getElementById("moneyRate").textContent="+"+moneyFmt(stock[0])+" / second";
+ document.getElementById("resources").innerHTML=levels.map((l,i)=>'<div class="resource"><div class="resource-name"><span class="swatch" style="background:'+l.color+'"></span>'+l.name+'</div><div class="resource-count">'+(fmt(stock[i]))+'</div><div class="resource-rate">+'+fmt(i<6?owned[i+1]:0)+' / sec</div></div>').join("");
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
    const cost=costFor(i), available=i===0?money:stock[i-1];
    const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
-   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+owned[i]+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button></div>';
+   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+(i===0?stock[0]:owned[i])+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button></div>';
  }).join("");
  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
 }
 function buy(i){
  const cost=costFor(i);
  if(i===0){if(money<cost)return;money-=cost;stock[0]++;}
- else {if(stock[i-1]<cost)return;stock[i-1]-=cost;}
- owned[i]++;
+ else {if(stock[i-1]<cost)return;stock[i-1]-=cost;owned[i]++;}
+ purchased[i]++;
  render();
 }
 function tick(){
- money+=owned[0];
+ money+=stock[0];
  // Each level produces the resource immediately before it.
  for(let i=1;i<levels.length;i++)stock[i-1]+=owned[i];
  render();
