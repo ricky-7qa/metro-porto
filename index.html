@@ -30,7 +30,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-
   <text class="sketch-label" text-anchor="middle" x="42" y="32"><tspan x="42" dy="0">Senhor de</tspan><tspan x="42" dy="12">Matosinhos</tspan></text><text class="sketch-label" text-anchor="middle" x="130" y="108"><tspan x="130" dy="0">Mercado</tspan></text><text class="sketch-label" text-anchor="middle" x="218" y="32"><tspan x="218" dy="0">Brito</tspan><tspan x="218" dy="12">Capelo</tspan></text><text class="sketch-label" text-anchor="middle" x="306" y="108"><tspan x="306" dy="0">Matosinhos</tspan><tspan x="306" dy="12">Sul</tspan></text><text class="sketch-label" text-anchor="middle" x="394" y="32"><tspan x="394" dy="0">Câmara de</tspan><tspan x="394" dy="12">Matosinhos</tspan></text><text class="sketch-label" text-anchor="middle" x="482" y="108"><tspan x="482" dy="0">Parque</tspan><tspan x="482" dy="12">Real</tspan></text><text class="sketch-label" text-anchor="middle" x="570" y="32"><tspan x="570" dy="0">Pedro</tspan><tspan x="570" dy="12">Hispano</tspan></text><text class="sketch-label" text-anchor="middle" x="658" y="108"><tspan x="658" dy="0">Estádio</tspan><tspan x="658" dy="12">do Mar</tspan></text><text class="sketch-label" text-anchor="middle" x="746" y="32"><tspan x="746" dy="0">Vasco da</tspan><tspan x="746" dy="12">Gama</tspan></text><text class="sketch-label" text-anchor="middle" x="834" y="108"><tspan x="834" dy="0">Senhora</tspan><tspan x="834" dy="12">da Hora</tspan></text>
  </svg>
 </div></div>
-<div class="mapnote" id="mapAttributionNote">A carregar o traçado ferroviário detalhado do OpenStreetMap… Dados económicos e procura são simulados.</div></section>
+<div class="mapnote" id="mapAttributionNote">Traçado desenhado por vários pontos sobre o mapa de fundo. Dados económicos e procura são simulados.</div></section>
 <aside class="panel"><div class="tabs"><button class="tab active" data-tab="network">NETWORK</button><button class="tab" data-tab="fleet">FLEET</button><button class="tab" data-tab="finances">FINANCES</button></div><div id="panelContent" class="content"></div></aside>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -56,43 +56,33 @@ function renderStationMarkers(){
  geoMarkers=stations.map((s,i)=>L.circleMarker([s.lat,s.lon],{radius:8,color:"#ffffff",weight:2,fillColor:i<owned?"#12b9d1":"#64748b",fillOpacity:1}).addTo(geoMap).bindPopup("<b>"+s.name+"</b><br>"+(i<owned?"Owned station":"Locked station")));
 }
 function drawFallbackRoute(){
- const fallback=[
- [41.18819,-8.68520],[41.18825,-8.68710],[41.18795,-8.68920],[41.18770,-8.69110],[41.18748,-8.69339],
- [41.18645,-8.69305],[41.18535,-8.69255],[41.18445,-8.69205],[41.18384,-8.69144],
- [41.18265,-8.69055],[41.18155,-8.68955],[41.18014,-8.68860],
- [41.17980,-8.68660],[41.17990,-8.68435],[41.18020,-8.68255],[41.18065,-8.68125],
- [41.18005,-8.67915],[41.17955,-8.67630],[41.17907,-8.67357],
- [41.17945,-8.67175],[41.17990,-8.66915],[41.18034,-8.66625],
- [41.18130,-8.66495],[41.18305,-8.66335],[41.18574,-8.66122],
- [41.18735,-8.66065],[41.18905,-8.66040],[41.19030,-8.66103],
- [41.18970,-8.65940],[41.18895,-8.65715],[41.18808,-8.65451]
+ // Dense hand-placed vertices: each straight segment joins the next point
+ // so the route can be aligned visually with the streets and rail corridor
+ // visible in the OpenStreetMap background.
+ const route=[
+ [41.18819,-8.68520],
+ [41.18825,-8.68600],[41.18825,-8.68690],[41.18815,-8.68780],
+ [41.18800,-8.68860],[41.18785,-8.68950],[41.18770,-8.69040],
+ [41.18755,-8.69130],[41.18748,-8.69220],[41.18748,-8.69339],
+ [41.18680,-8.69315],[41.18610,-8.69290],[41.18540,-8.69265],
+ [41.18480,-8.69230],[41.18420,-8.69180],[41.18384,-8.69144],
+ [41.18320,-8.69120],[41.18260,-8.69080],[41.18200,-8.69020],
+ [41.18140,-8.68960],[41.18080,-8.68900],[41.18014,-8.68860],
+ [41.18000,-8.68750],[41.17985,-8.68630],[41.17985,-8.68500],
+ [41.17995,-8.68370],[41.18020,-8.68250],[41.18065,-8.68125],
+ [41.18040,-8.68010],[41.18000,-8.67890],[41.17970,-8.67760],
+ [41.17940,-8.67630],[41.17920,-8.67490],[41.17907,-8.67357],
+ [41.17910,-8.67230],[41.17930,-8.67100],[41.17955,-8.66970],
+ [41.17980,-8.66840],[41.18010,-8.66720],[41.18034,-8.66625],
+ [41.18080,-8.66540],[41.18140,-8.66460],[41.18220,-8.66380],
+ [41.18310,-8.66300],[41.18420,-8.66230],[41.18574,-8.66122],
+ [41.18650,-8.66090],[41.18730,-8.66060],[41.18810,-8.66030],
+ [41.18900,-8.66020],[41.18980,-8.66050],[41.19030,-8.66103],
+ [41.19000,-8.66000],[41.18970,-8.65890],[41.18920,-8.65780],
+ [41.18880,-8.65670],[41.18840,-8.65560],[41.18808,-8.65451]
  ];
- geoRouteLayers.push(L.polyline(fallback,{color:"#ffffff",weight:10,opacity:.85,lineCap:"round",lineJoin:"round"}).addTo(geoMap));
- geoRouteLayers.push(L.polyline(fallback,{color:"#087da7",weight:5,opacity:1,lineCap:"round",lineJoin:"round"}).addTo(geoMap));
-}
-async function loadOSMTrackGeometry(){
- const query="[out:json][timeout:25];relation(2174525);out body;way(r);out geom;node(r);out;";
- try{
-  const response=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query));
-  if(!response.ok)throw new Error("OpenStreetMap route data unavailable");
-  const data=await response.json();
-  const nodes=new Map(data.elements.filter(e=>e.type==="node").map(n=>[n.id,n]));
-  stations.forEach(s=>{const n=nodes.get(s.osmId);if(n){s.lat=n.lat;s.lon=n.lon;}});
-  const ways=data.elements.filter(e=>e.type==="way"&&e.geometry&&e.geometry.length>1);
-  if(!ways.length)throw new Error("No railway geometry returned");
-  geoRouteLayers.forEach(layer=>geoMap.removeLayer(layer));geoRouteLayers=[];
-  ways.forEach(w=>{
-   const points=w.geometry.map(p=>[p.lat,p.lon]);
-   geoRouteLayers.push(L.polyline(points,{color:"#ffffff",weight:10,opacity:.88,lineCap:"round",lineJoin:"round"}).addTo(geoMap));
-   geoRouteLayers.push(L.polyline(points,{color:"#087da7",weight:5,opacity:1,lineCap:"round",lineJoin:"round"}).addTo(geoMap));
-  });
-  renderStationMarkers();
-  geoMap.fitBounds(L.latLngBounds(stations.map(s=>[s.lat,s.lon])).pad(.18));
-  $("mapAttributionNote").textContent="Traçado ferroviário e posições das estações obtidos da relação Linha A do OpenStreetMap (relação 2174525). Mapa base © OpenStreetMap. Valores económicos e procura são simulados.";
- }catch(err){
-  console.warn("Could not load exact OSM route geometry; using visual fallback.",err);
-  $("mapAttributionNote").textContent="O traçado está temporariamente numa aproximação visual porque os dados ferroviários do OpenStreetMap não responderam. Mapa base © OpenStreetMap. Valores económicos e procura são simulados.";
- }
+ geoRouteLayers.push(L.polyline(route,{color:"#ffffff",weight:11,opacity:.9,lineCap:"round",lineJoin:"round"}).addTo(geoMap));
+ geoRouteLayers.push(L.polyline(route,{color:"#087da7",weight:6,opacity:1,lineCap:"round",lineJoin:"round"}).addTo(geoMap));
 }
 function initGeoMap(){
  if(!window.L||geoMap)return;
@@ -101,7 +91,6 @@ function initGeoMap(){
  drawFallbackRoute();
  renderStationMarkers();
  geoMap.fitBounds(L.latLngBounds(stations.map(s=>[s.lat,s.lon])).pad(.18));
- loadOSMTrackGeometry();
  setTimeout(()=>geoMap.invalidateSize(),150);
 }
 function drawMap(){
