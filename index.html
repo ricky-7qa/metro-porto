@@ -9,6 +9,10 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#252b3b 0,#0b0d13 58%);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#10131bdc;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.header-actions{position:absolute;right:16px;top:16px}
+.reset-button{border:1px solid #70434a;background:#29191e;color:#ffb6bd;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:850;cursor:pointer}
+.reset-button:hover{background:#3a2027}
+@media(max-width:680px){header{padding-top:55px}.header-actions{top:10px;right:10px}.reset-button{padding:7px 9px;font-size:10px}}
 .brand{font-weight:950;letter-spacing:.28em;font-size:13px;color:#aab3c4}
 .money{font-size:clamp(34px,7vw,54px);font-weight:900;letter-spacing:-.04em;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .rate{color:#8ce4a4;font-weight:750;font-size:14px}
@@ -54,6 +58,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 </head>
 <body>
 <header>
+  <div class="header-actions"><button class="reset-button" id="resetProgress">RESET PROGRESS</button></div>
   <div class="brand">M E R G E</div>
   <div class="money" id="money">€10</div>
   <div class="rate" id="moneyRate">+€1 / second</div>
@@ -188,6 +193,11 @@ function renderPrestige(){
  const b=document.getElementById("prestigeButton");b.disabled=gain<1;b.textContent=gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
 }
 document.getElementById("prestigeButton").addEventListener("click",prestige);
+document.getElementById("resetProgress").addEventListener("click",()=>{
+ if(!confirm("Are you sure you want to delete ALL progress? This cannot be undone."))return;
+ localStorage.removeItem("mergeSaveV2");
+ location.reload();
+});
 function prestige(){
  const gain=Math.floor(Math.sqrt(state.runEarned/100000));if(gain<1)return;
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
