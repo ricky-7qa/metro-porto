@@ -65,7 +65,7 @@ const costFor=i=>10*Math.pow(1.15,owned[i]);
 function render(){
  document.getElementById("money").textContent=moneyFmt(money);
  document.getElementById("moneyRate").textContent="+"+moneyFmt(owned[0])+" / second";
- document.getElementById("resources").innerHTML=levels.map((l,i)=>'<div class="resource"><div class="resource-name"><span class="swatch" style="background:'+l.color+'"></span>'+l.name+'</div><div class="resource-count">'+(i===0?fmt(stock[0]):fmt(stock[i]))+'</div><div class="resource-rate">+'+fmt(owned[i])+' / sec</div></div>').join("");
+ document.getElementById("resources").innerHTML=levels.map((l,i)=>'<div class="resource"><div class="resource-name"><span class="swatch" style="background:'+l.color+'"></span>'+l.name+'</div><div class="resource-count">'+(fmt(stock[i]))+'</div><div class="resource-rate">+'+fmt(owned[i])+' / sec</div></div>').join("");
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
    const cost=costFor(i), available=i===0?money:stock[i-1];
    const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
