@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porto Metro Tycoon</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#253a55;--cyan:#25d9e8;--green:#62e6a5;--muted:#91a7c2;--text:#edf5ff;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#18304d 0,#08111f 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#091525eF;position:sticky;top:0;z-index:5}
+.brand{font-weight:850;letter-spacing:.08em}.brand span{color:var(--cyan)}.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px}.stat b{color:var(--green);margin-left:5px}
+main{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px}.panel{background:linear-gradient(150deg,#122238,#0d192a);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead h2{font-size:15px;margin:0}.tag{font-size:11px;color:var(--cyan);border:1px solid #23616d;padding:3px 8px;border-radius:20px}
+#mapwrap{padding:10px;background:#0a1727}.map{width:100%;height:auto;display:block;background:#0c1a2a;border-radius:12px;min-height:320px}.map text{font-family:system-ui,sans-serif}.water{fill:#0c2638}.land{fill:#12243a}.road{fill:none;stroke:#263b53;stroke-width:3;stroke-dasharray:3 9}.track{fill:none;stroke:#38516b;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.ownedtrack{fill:none;stroke:var(--cyan);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.station{cursor:pointer}.station circle{fill:#172b42;stroke:#839ab4;stroke-width:3}.station.owned circle{fill:var(--cyan);stroke:#d9fcff;stroke-width:3}.station text{fill:#e9f4ff;font-size:12px;font-weight:650;paint-order:stroke;stroke:#0c1a2a;stroke-width:4px;stroke-linejoin:round}.station .state{fill:var(--muted);font-size:9px;font-weight:500}.train{fill:var(--gold);stroke:#fff2c7;stroke-width:2}.mapnote{padding:10px 14px;color:var(--muted);font-size:12px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tab{flex:1;background:none;color:var(--muted);border:0;padding:13px 5px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);box-shadow:inset 0 -2px var(--cyan)}
+.content{padding:16px}.section{margin-bottom:19px}.section h3{margin:0 0 8px;font-size:13px;color:#b9cce2}.big{font-size:24px;font-weight:800}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.btn{width:100%;border:0;border-radius:10px;padding:11px 13px;background:var(--cyan);color:#06202a;font-weight:800;cursor:pointer;margin-top:8px}.btn.secondary{background:#203650;color:#dcecff;border:1px solid #38516d}.btn:disabled{opacity:.38;cursor:not-allowed}.meter{height:8px;background:#20344c;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;background:var(--green);width:10%}.price{color:var(--gold);font-weight:750}.notice{padding:10px;border:1px solid #28546a;background:#102b3c;border-radius:10px;color:#bdeff3;font-size:12px;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:#0b192a;border:1px solid var(--line);padding:11px;border-radius:10px}.tile small{color:var(--muted);display:block}.tile strong{font-size:18px}.positive{color:var(--green)}.negative{color:#ff9b9b}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}header{align-items:flex-start;flex-direction:column;padding:12px}.stats{width:100%}.stat{flex:1;text-align:center}.map{min-height:260px}}
+</style>
+</head>
+<body>
+<header><div class="brand">PORTO <span>METRO</span> TYCOON <div class="muted">Build your network · 2026</div></div><div class="stats"><div class="stat">CASH <b id="cash">€25,000</b></div><div class="stat">PASSENGERS <b id="pax">0</b></div><div class="stat">STATIONS <b id="stationCount">1 / 10</b></div><div class="stat">DAILY PROFIT <b id="profit">€0</b></div></div></header>
+<main>
+<section class="panel"><div class="panelhead"><h2>NETWORK MAP · LINE A</h2><span class="tag">PORTO METRO · SCHEMATIC</span></div>
+<div id="mapwrap"><svg class="map" viewBox="0 0 900 600" role="img" aria-label="Schematic map of the Linha A stations from Senhor de Matosinhos to Senhora da Hora">
+<rect width="900" height="600" class="water"/><path class="land" d="M0 0H900V600H0Z"/><path d="M0 0H185Q205 100 170 190Q140 300 185 410Q205 510 165 600H0Z" fill="#102c3c"/>
+<g class="road"><path d="M220 0L260 600M450 0L420 600M700 0L650 600M0 160L900 190M0 390L900 350M0 520L900 490"/></g>
+<g fill="#20334a" opacity=".8"><rect x="280" y="45" width="100" height="60" rx="8"/><rect x="500" y="65" width="140" height="75" rx="8"/><rect x="300" y="230" width="130" height="70" rx="8"/><rect x="570" y="260" width="150" height="85" rx="8"/><rect x="240" y="430" width="120" height="80" rx="8"/><rect x="650" y="440" width="140" height="70" rx="8"/></g>
+<text x="35" y="50" fill="#6c9ab4" font-size="17" font-weight="800" letter-spacing="3">ATLANTIC</text><text x="35" y="73" fill="#6c9ab4" font-size="12" letter-spacing="2">OCEAN</text>
+<path id="fullTrack" class="track" d="M130 500 L220 450 L310 410 L400 350 L490 300 L570 255 L650 205 L715 155 L770 105 L830 65"/>
+<path id="ownedTrack" class="ownedtrack" d="M130 500"/>
+<g id="stations"></g><g id="trainGroup"><rect id="train" class="train" x="117" y="487" width="25" height="18" rx="5"/></g>
+<text x="25" y="570" fill="#8da7c0" font-size="11">West Porto · simplified geographic layout</text></svg></div>
+<div class="mapnote">A simplified network view, not a navigation map. Station order follows Linha A; passenger and financial figures are game simulation.</div>
+</section>
+<aside class="panel"><div class="tabs"><button class="tab active" data-tab="network">NETWORK</button><button class="tab" data-tab="fleet">FLEET</button><button class="tab" data-tab="finances">FINANCES</button></div><div id="panelContent" class="content"></div></aside>
+</main>
+<script>
+const stations=[
+{name:"Senhor de Matosinhos",x:130,y:500,cost:0},
+{name:"Mercado",x:220,y:450,cost:3500},
+{name:"Brito Capelo",x:310,y:410,cost:4200},
+{name:"Matosinhos Sul",x:400,y:350,cost:4800},
+{name:"Câmara de Matosinhos",x:490,y:300,cost:5500},
+{name:"Parque Real",x:570,y:255,cost:6200},
+{name:"Pedro Hispano",x:650,y:205,cost:7000},
+{name:"Estádio do Mar",x:715,y:155,cost:7600},
+{name:"Vasco da Gama",x:770,y:105,cost:8200},
+{name:"Senhora da Hora",x:830,y:65,cost:9500}
+];
+let cash=25000,owned=1,trains=1,fare=1.4,day=1,passengers=0,revenue=0,operating=0,upgrade=0,tab="network",trainStep=0;
+const euro=n=>"€"+Math.round(n).toLocaleString("en-GB");
+const $=id=>document.getElementById(id);
+function drawMap(){
+ $("stations").innerHTML=stations.map((s,i)=>'<g class="station '+(i<owned?'owned':'')+'" transform="translate('+s.x+' '+s.y+')"><circle r="9"/><text x="0" y="-17" text-anchor="middle">'+s.name+'</text><text class="state" x="0" y="27" text-anchor="middle">'+(i<owned?'OPEN':'LOCKED')+'</text></g>').join("");
+ let d=stations.slice(0,owned).map((s,i)=>(i?'L':'M')+s.x+' '+s.y).join(' ');
+ $("ownedTrack").setAttribute("d",d);
+ const s=stations[Math.min(owned-1,Math.floor(trainStep)%owned)];$("train").setAttribute("x",s.x-12);$("train").setAttribute("y",s.y-9);
+ $("stationCount").textContent=owned+" / "+stations.length;
+}
+function update(){
+ $("cash").textContent=euro(cash);$("pax").textContent=passengers.toLocaleString("en-GB");$("profit").textContent=euro(revenue-operating);
+ drawMap();renderPanel();
+}
+function renderPanel(){
+ const p=$("panelContent");
+ if(tab==="network"){
+  let next=stations[owned];
+  p.innerHTML='<div class="section"><h3>YOUR NETWORK</h3><div class="big">'+owned+' stations</div><div class="meter"><span style="width:'+(owned/10*100)+'%"></span></div><div class="muted">'+(10-owned)+' stations left to complete this section</div></div>'+
+  '<div class="section"><h3>NEXT STATION</h3>'+(next?'<div class="big" style="font-size:19px">'+next.name+'</div><div class="row"><span class="muted">Construction cost</span><span class="price">'+euro(next.cost)+'</span></div><button class="btn" id="buyStation" '+(cash<next.cost?'disabled':'')+'>BUY NEXT STATION</button>':'<div class="big">Line A complete!</div><div class="muted">You have reached Senhora da Hora.</div>')+'</div>'+
+  '<div class="section"><h3>TICKET PRICE</h3><div class="row"><span>Fare per journey</span><b class="price">€'+fare.toFixed(2)+'</b></div><input id="fare" type="range" min=".8" max="3" step=".1" value="'+fare+'"><div class="row muted"><span>€0.80</span><span>€3.00</span></div></div>'+
+  '<div class="notice">Stations are bought one at a time, following the existing Linha A sequence. No new track is invented.</div>';
+  const b=$("buyStation");if(b)b.onclick=()=>{if(next&&cash>=next.cost){cash-=next.cost;owned++;update();}};
+  $("fare").oninput=e=>{fare=+e.target.value;renderPanel();};
+ }else if(tab==="fleet"){
+  p.innerHTML='<div class="section"><h3>FLEET OVERVIEW</h3><div class="big">'+trains+' train'+(trains===1?'':'s')+'</div><div class="muted">Trains operate automatically on your open section.</div></div><div class="section"><h3>NEW TRAIN</h3><div class="row"><span>Purchase cost</span><b class="price">€18,000</b></div><button class="btn" id="buyTrain" '+(cash<18000?'disabled':'')+'>BUY TRAIN</button></div><div class="section"><h3>ROLLING STOCK</h3><div class="row"><span>Reliability level</span><b>'+ (upgrade+1) +'/5</b></div><div class="row"><span>Upgrade cost</span><b class="price">'+euro(5000*(upgrade+1))+'</b></div><button class="btn secondary" id="upgradeTrain" '+(upgrade>=4||cash<5000*(upgrade+1)?'disabled':'')+'>UPGRADE TRAINS</button></div>';
+  const b=$("buyTrain");b.onclick=()=>{cash-=18000;trains++;update();};const u=$("upgradeTrain");u.onclick=()=>{cash-=5000*(upgrade+1);upgrade++;update();};
+ }else{
+  p.innerHTML='<div class="section"><h3>DAILY FINANCIALS</h3><div class="ledger"><div class="tile"><small>Ticket revenue</small><strong class="positive">'+euro(revenue)+'</strong></div><div class="tile"><small>Operating costs</small><strong class="negative">'+euro(operating)+'</strong></div><div class="tile"><small>Net result</small><strong class="'+(revenue>=operating?'positive':'negative')+'">'+euro(revenue-operating)+'</strong></div><div class="tile"><small>Game day</small><strong>'+day+'</strong></div></div></div><div class="section"><h3>PASSENGER DEMAND</h3><div class="big">'+passengers.toLocaleString("en-GB")+'</div><div class="muted">Simulated passengers carried since opening.</div></div><div class="notice">All passenger demand, revenue and cost values are simulated for gameplay, not official Metro do Porto statistics.</div>';
+ }
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;renderPanel();});
+function tick(){
+ day++;const capacity=trains*150, demand=Math.max(0,Math.round((owned*22+Math.random()*18)*(1+(fare-1.4)*-.16)));
+ const carried=Math.min(capacity,demand);passengers+=carried;
+ const income=carried*fare;const cost=trains*(260+owned*18)+owned*35+upgrade*35;
+ revenue+=income;operating+=cost;cash+=income-cost;trainStep+=1;
+ update();
+}
+update();setInterval(tick,15000);
+</script>
+</body></html>
