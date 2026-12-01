@@ -34,6 +34,22 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .cost{font-size:11px;color:var(--muted);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.25}
 .info{margin-top:20px;border:1px solid var(--line);background:#121722;border-radius:12px;padding:13px 15px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:680px){main{padding:17px 9px}.resources{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:8px 6px;border-radius:10px;gap:5px;grid-template-columns:34px 20px minmax(42px,.8fr) 48px minmax(52px,1fr) 54px minmax(64px,1fr) 88px}.level-number{font-size:8px;letter-spacing:0}.level-dot{width:18px;height:18px}.level-name{font-size:10px}.level-owned{font-size:9px}.buy{font-size:9px;min-height:34px;padding:6px 1px}.upgrade{font-size:9px;min-height:34px;padding:6px 1px}.upgrade-info{font-size:8px;min-height:0}.cost{font-size:9px;min-height:0;overflow-wrap:anywhere}}
+
+.panel-section{margin-top:24px;border:1px solid var(--line);background:linear-gradient(160deg,#171d29,#111620);border-radius:14px;padding:15px}
+.panel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.feature-card{background:#0e131d;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.feature-title{font-size:13px;font-weight:850}
+.feature-desc{font-size:11px;color:var(--muted);margin:5px 0 9px}
+.feature-button{width:100%;border:1px solid #59647a;background:#283247;color:#f4f6fb;border-radius:8px;padding:9px;font-weight:800;cursor:pointer}
+.feature-button:disabled{opacity:.35;cursor:not-allowed}
+.stat-value{font-size:19px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums}
+.achievement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;background:#0e131d;border:1px solid var(--line);border-radius:9px;margin-top:7px}
+.achievement.locked{opacity:.48}
+.achievement-name{font-size:12px;font-weight:800}
+.achievement-desc{font-size:10px;color:var(--muted)}
+.achievement-reward{font-size:11px;color:#8ce4a4;white-space:nowrap;font-weight:800}
+#prestigeStatus{font-size:12px;color:var(--muted);margin:7px 0}
+@media(max-width:680px){.panel-section{padding:11px;margin-top:17px}.panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-card{padding:9px}.stat-value{font-size:16px}.feature-title{font-size:12px}}
 </style>
 </head>
 <body>
@@ -46,6 +62,27 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
   <h2 class="section-title">EVOLUTION LEVELS</h2>
   <div class="levels" id="levels"></div>
   <div class="info">Each level generates the level directly before it every second. Buying a higher level consumes units of the previous level.</div>
+  <section class="panel-section">
+    <h2 class="section-title">GLOBAL MULTIPLIERS</h2>
+    <div class="panel-grid" id="multipliers"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">ACHIEVEMENTS</h2>
+    <div id="achievements"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">STATISTICS</h2>
+    <div class="panel-grid" id="statistics"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">PRESTIGE</h2>
+    <div class="feature-card">
+      <div class="feature-title">Permanent production bonus</div>
+      <div class="feature-desc" id="prestigeStatus"></div>
+      <div class="feature-title" id="prestigePoints">Prestige Points: 0</div>
+      <button class="feature-button" id="prestigeButton">PRESTIGE</button>
+    </div>
+  </section>
 </main>
 <script>
 const levels=[
@@ -57,17 +94,37 @@ const levels=[
  {name:"Blue",color:"#4c8dff",text:"#081a38"},
  {name:"Purple",color:"#ad70ed",text:"#210d35"}
 ];
-const owned=[0,0,0,0,0,0,0];
-const upgradeLevels=[0,0,0,0,0,0,0];
-let money=10;
+const achievements=[
+ {id:"green",name:"First Green",desc:"Buy your first Green.",check:s=>s.owned[1]>=1},
+ {id:"rainbow",name:"Color Collector",desc:"Own at least one of every color.",check:s=>s.owned.every(v=>v>=1)},
+ {id:"millionaire",name:"Millionaire",desc:"Generate €1,000,000 in total.",check:s=>s.totalEarned>=1000000},
+ {id:"purple100",name:"Master Merger",desc:"Own 100 Purple.",check:s=>s.owned[6]>=100}
+];
+const multiplierOffers=[
+ {name:"Double Production",desc:"Multiply all production by x2.",factor:2,cost:1000},
+ {name:"Super Production",desc:"Multiply all production by x5.",factor:5,cost:25000},
+ {name:"Mega Production",desc:"Multiply all production by x10.",factor:10,cost:250000}
+];
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[]});
+let state=freshState();
+try{
+ const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
+ if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7)state={...freshState(),...saved};
+}catch(e){}
+let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
 const costFor=i=>10*Math.pow(1.15,owned[i]);
 const upgradeCostFor=i=>(i===0?25:10)*Math.pow(1.8,upgradeLevels[i]);
 const productionMultiplier=i=>1+upgradeLevels[i]*0.1;
+const achievementBonus=()=>1+state.achievements.length*0.01;
+const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.prestigePoints*0.05);
+const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier();
+function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
+function save(){syncState();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
 function render(){
  document.getElementById("money").textContent=moneyFmt(money);
- document.getElementById("moneyRate").textContent="+"+moneyFmt(owned[0])+" / second";
+ document.getElementById("moneyRate").textContent="+"+moneyFmt(currentRate())+" / second";
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
    const cost=costFor(i), available=i===0?money:owned[i-1];
    const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
@@ -77,29 +134,71 @@ function render(){
  }).join("");
  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
+ renderMultipliers();renderAchievements();renderStats();renderPrestige();
 }
 function buy(i){
  const cost=costFor(i);
- if(i===0){if(money<cost)return;money-=cost;}
+ if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- owned[i]++;
- render();
+ owned[i]++;state.totalPurchases++;render();save();
 }
 function buyUpgrade(i){
  const cost=upgradeCostFor(i);
- if(i===0){if(money<cost)return;money-=cost;}
+ if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- upgradeLevels[i]++;
- render();
+ upgradeLevels[i]++;state.totalPurchases++;render();save();
+}
+function renderMultipliers(){
+ document.getElementById("multipliers").innerHTML=multiplierOffers.map((m,i)=>{
+ const bought=state.boughtMultipliers.includes(i);
+ return '<div class="feature-card"><div class="feature-title">'+m.name+'</div><div class="feature-desc">'+m.desc+'</div><button class="feature-button" data-mult="'+i+'" '+(bought||money<m.cost?'disabled':'')+'>'+(bought?'PURCHASED':'BUY · '+moneyFmt(m.cost))+'</button></div>';
+ }).join("");
+ document.querySelectorAll("[data-mult]").forEach(b=>b.addEventListener("click",()=>buyMultiplier(Number(b.dataset.mult))));
+}
+function buyMultiplier(i){
+ const m=multiplierOffers[i];if(state.boughtMultipliers.includes(i)||money<m.cost)return;
+ money-=m.cost;state.totalSpent+=m.cost;state.totalPurchases++;state.boughtMultipliers.push(i);render();save();
+}
+function checkAchievements(){
+ let changed=false;
+ achievements.forEach(a=>{if(!state.achievements.includes(a.id)&&a.check(state)){state.achievements.push(a.id);changed=true;}});
+ if(changed)save();
+}
+function renderAchievements(){
+ document.getElementById("achievements").innerHTML=achievements.map(a=>{
+ const done=state.achievements.includes(a.id);
+ return '<div class="achievement '+(done?'':'locked')+'"><div><div class="achievement-name">'+(done?'✓ ':'🔒 ')+a.name+'</div><div class="achievement-desc">'+a.desc+'</div></div><div class="achievement-reward">+'+(1)+'% production</div></div>';
+ }).join("");
+}
+function renderStats(){
+ const stats=[
+ ["Total money earned",moneyFmt(state.totalEarned)],
+ ["Total money spent",moneyFmt(state.totalSpent)],
+ ["Total purchases",fmt(state.totalPurchases)],
+ ["Play time",Math.floor(state.playSeconds/3600)+"h "+Math.floor(state.playSeconds%3600/60)+"m"],
+ ["Best production",moneyFmt(state.peakRate)+"/s"],
+ ["Current multiplier","x"+globalMultiplier().toFixed(2)]
+ ];
+ document.getElementById("statistics").innerHTML=stats.map(s=>'<div class="feature-card"><div class="feature-title">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div></div>').join("");
+}
+function renderPrestige(){
+ const gain=Math.floor(Math.sqrt(state.runEarned/100000));
+ document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
+ document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,100000-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
+ const b=document.getElementById("prestigeButton");b.disabled=gain<1;b.textContent=gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
+}
+document.getElementById("prestigeButton").addEventListener("click",prestige);
+function prestige(){
+ const gain=Math.floor(Math.sqrt(state.runEarned/100000));if(gain<1)return;
+ if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
+ state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
 function tick(){
- money+=owned[0]*productionMultiplier(0);
- // Each higher level produces the previous level, boosted by its upgrades.
- for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*productionMultiplier(i);
- render();
+ const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.playSeconds++;
+ for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*productionMultiplier(i)*globalMultiplier();
+ state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();render();save();
 }
-render();
-setInterval(tick,1000);
+render();save();setInterval(tick,1000);
 </script>
 </body>
 </html>
