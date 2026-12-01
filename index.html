@@ -1,106 +1,92 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Porto Metro Tycoon</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MERGE</title>
 <style>
-:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#253a55;--cyan:#25d9e8;--green:#62e6a5;--muted:#91a7c2;--text:#edf5ff;--gold:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#18304d 0,#08111f 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#091525eF;position:sticky;top:0;z-index:5}
-.brand{font-weight:850;letter-spacing:.08em}.brand span{color:var(--cyan)}.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px}.stat b{color:var(--green);margin-left:5px}
-main{max-width:1450px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px}.panel{background:linear-gradient(150deg,#122238,#0d192a);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}.panelhead{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead h2{font-size:15px;margin:0}.tag{font-size:11px;color:var(--cyan);border:1px solid #23616d;padding:3px 8px;border-radius:20px}
-#mapwrap{padding:10px;background:#0a1727}.map{position:relative;width:100%;height:min(78vh,900px);min-height:560px;display:block;border-radius:10px;background:#eef0ed;overflow:hidden}.network-map-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center}.route-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.route-underlay{fill:none;stroke:#ffffff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.95}.route-active{fill:none;stroke:#00d9f5;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #003b57)}.route-stop{fill:#fff;stroke:#172b42;stroke-width:3}.route-stop.owned{fill:#00d9f5;stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 4px #00d9f5)}.mapnote{padding:10px 14px;color:var(--muted);font-size:12px;text-align:center}
-.tabs{display:flex;border-bottom:1px solid var(--line)}.tab{flex:1;background:none;color:var(--muted);border:0;padding:13px 5px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);box-shadow:inset 0 -2px var(--cyan)}
-.content{padding:16px}.section{margin-bottom:19px}.section h3{margin:0 0 8px;font-size:13px;color:#b9cce2}.big{font-size:24px;font-weight:800}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.btn{width:100%;border:0;border-radius:10px;padding:11px 13px;background:var(--cyan);color:#06202a;font-weight:800;cursor:pointer;margin-top:8px}.btn.secondary{background:#203650;color:#dcecff;border:1px solid #38516d}.btn:disabled{opacity:.38;cursor:not-allowed}.meter{height:8px;background:#20344c;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;background:var(--green);width:10%}.price{color:var(--gold);font-weight:750}.notice{padding:10px;border:1px solid #28546a;background:#102b3c;border-radius:10px;color:#bdeff3;font-size:12px;margin-top:10px}
-input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:#0b192a;border:1px solid var(--line);padding:11px;border-radius:10px}.tile small{color:var(--muted);display:block}.tile strong{font-size:18px}.positive{color:var(--green)}.negative{color:#ff9b9b}
-@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}header{align-items:flex-start;flex-direction:column;padding:12px}.stats{width:100%}.stat{flex:1;text-align:center}.map{height:74vh;min-height:520px}.network-map-image{width:100%;height:100%;object-fit:contain}}
+:root{color-scheme:dark;--bg:#0b0d13;--panel:#151923;--muted:#929bad;--text:#f4f6fb;--line:#2a3040}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#252b3b 0,#0b0d13 58%);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#10131bdc;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.brand{font-weight:950;letter-spacing:.28em;font-size:13px;color:#aab3c4}
+.money{font-size:clamp(34px,7vw,54px);font-weight:900;letter-spacing:-.04em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.rate{color:#8ce4a4;font-weight:750;font-size:14px}
+main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
+.section-title{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:800;margin:0 0 12px}
+.resources{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:26px}
+.resource{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 7px;text-align:center;min-width:0}
+.swatch{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:-1px;margin-right:4px;border:1px solid #ffffff55}
+.resource-name{font-size:12px;color:#c3cada;font-weight:750}
+.resource-count{font-size:20px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.resource-rate{font-size:11px;color:var(--muted);margin-top:1px}
+.levels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.level{min-width:0;border:1px solid var(--line);background:linear-gradient(160deg,#1b202c,#121620);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+.level-number{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:850}
+.level-dot{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff55;box-shadow:0 3px 12px #0005}
+.level-name{font-weight:850;font-size:13px}
+.level-owned{font-size:12px;color:#c5ccda}
+.buy{width:100%;border:0;border-radius:9px;padding:10px 3px;font-weight:900;font-size:12px;cursor:pointer;background:var(--level-color);color:var(--button-text,#101218);min-height:40px}
+.buy:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(.55)}
+.cost{font-size:11px;color:var(--muted);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.25}
+.info{margin-top:20px;border:1px solid var(--line);background:#121722;border-radius:12px;padding:13px 15px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:680px){main{padding:17px 9px}.resources,.levels{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:10px 3px;border-radius:10px;gap:6px}.level-dot{width:20px;height:20px}.level-name{font-size:10px}.level-owned{font-size:10px}.buy{font-size:10px;min-height:36px;padding:8px 1px}.cost{font-size:9px;min-height:28px}}
 </style>
-
 </head>
 <body>
-<header><div class="brand">PORTO <span>METRO</span> TYCOON <div class="muted">Build your network · 2026</div></div><div class="stats"><div class="stat">CASH <b id="cash">€25,000</b></div><div class="stat">PASSENGERS <b id="pax">0</b></div><div class="stat">STATIONS <b id="stationCount">1 / 10</b></div><div class="stat">DAILY PROFIT <b id="profit">€0</b></div></div></header>
+<header>
+  <div class="brand">M E R G E</div>
+  <div class="money" id="money">€0</div>
+  <div class="rate" id="moneyRate">+€1 / second</div>
+</header>
 <main>
-<section class="panel"><div class="panelhead"><h2>NETWORK MAP · PORTO</h2><span class="tag">OFFICIAL NETWORK DIAGRAM · 6 LINES</span></div>
-<div id="mapwrap"><div id="metroMap" class="map" role="img" aria-label="Diagrama da rede do Metro do Porto com a progressão da Linha A">
-<img class="network-map-image" src="https://metrodoporto.org/wp-content/uploads/2026/10/plano-metro-porto-min-scaled.png" alt="Mapa das seis linhas do Metro do Porto e respetivas estações">
-<svg class="route-overlay" viewBox="0 0 624 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-<path class="route-underlay" d="M228 644 L216 648 L202 652 L193 660 L184 670 L178 681 L177 688 L187 691 L202 692 L218 692 L232 690 L247 688 L260 684 L270 674 L278 666 L288 658 L297 648"/>
-<path id="routeProgress" class="route-active" d="M228 644 L216 648 L202 652 L193 660 L184 670 L178 681 L177 688 L187 691 L202 692 L218 692 L232 690 L247 688 L260 684 L270 674 L278 666 L288 658 L297 648" />
-<g id="routeStations">
-<circle class="route-stop owned" cx="228" cy="644" r="7"/>
-<circle class="route-stop" cx="202" cy="652" r="6"/>
-<circle class="route-stop" cx="184" cy="670" r="6"/>
-<circle class="route-stop" cx="177" cy="688" r="6"/>
-<circle class="route-stop" cx="202" cy="692" r="6"/>
-<circle class="route-stop" cx="232" cy="690" r="6"/>
-<circle class="route-stop" cx="260" cy="684" r="6"/>
-<circle class="route-stop" cx="278" cy="666" r="6"/>
-<circle class="route-stop" cx="288" cy="658" r="6"/>
-<circle class="route-stop" cx="297" cy="648" r="6"/>
-</g></svg></div>
-<div class="map-sketch" hidden>
- <div class="row"><b style="font-size:12px;color:#dcecff">LINE A · ROUTE SKETCH</b><span class="muted">Station order</span></div>
- <svg viewBox="0 0 900 160" role="img" aria-label="Esboço da sequência das dez primeiras estações da Linha A">
-  <path d="M42 70 L130 70 L218 70 L306 70 L394 70 L482 70 L570 70 L658 70 L746 70 L834 70" fill="none" stroke="#10a9dc" stroke-width="7" stroke-linecap="round"/>
-  <circle class="sketch-dot owned" cx="42" cy="70" r="8"/><circle class="sketch-dot " cx="130" cy="70" r="8"/><circle class="sketch-dot " cx="218" cy="70" r="8"/><circle class="sketch-dot " cx="306" cy="70" r="8"/><circle class="sketch-dot " cx="394" cy="70" r="8"/><circle class="sketch-dot " cx="482" cy="70" r="8"/><circle class="sketch-dot " cx="570" cy="70" r="8"/><circle class="sketch-dot " cx="658" cy="70" r="8"/><circle class="sketch-dot " cx="746" cy="70" r="8"/><circle class="sketch-dot " cx="834" cy="70" r="8"/>
-  <text class="sketch-label" text-anchor="middle" x="42" y="32"><tspan x="42" dy="0">Senhor de</tspan><tspan x="42" dy="12">Matosinhos</tspan></text><text class="sketch-label" text-anchor="middle" x="130" y="108"><tspan x="130" dy="0">Mercado</tspan></text><text class="sketch-label" text-anchor="middle" x="218" y="32"><tspan x="218" dy="0">Brito</tspan><tspan x="218" dy="12">Capelo</tspan></text><text class="sketch-label" text-anchor="middle" x="306" y="108"><tspan x="306" dy="0">Matosinhos</tspan><tspan x="306" dy="12">Sul</tspan></text><text class="sketch-label" text-anchor="middle" x="394" y="32"><tspan x="394" dy="0">Câmara de</tspan><tspan x="394" dy="12">Matosinhos</tspan></text><text class="sketch-label" text-anchor="middle" x="482" y="108"><tspan x="482" dy="0">Parque</tspan><tspan x="482" dy="12">Real</tspan></text><text class="sketch-label" text-anchor="middle" x="570" y="32"><tspan x="570" dy="0">Pedro</tspan><tspan x="570" dy="12">Hispano</tspan></text><text class="sketch-label" text-anchor="middle" x="658" y="108"><tspan x="658" dy="0">Estádio</tspan><tspan x="658" dy="12">do Mar</tspan></text><text class="sketch-label" text-anchor="middle" x="746" y="32"><tspan x="746" dy="0">Vasco da</tspan><tspan x="746" dy="12">Gama</tspan></text><text class="sketch-label" text-anchor="middle" x="834" y="108"><tspan x="834" dy="0">Senhora</tspan><tspan x="834" dy="12">da Hora</tspan></text>
- </svg>
-</div></div>
-<div class="mapnote" id="mapAttributionNote">Mapa da rede de Goran tek-en, CC BY-SA 4.0, via Wikimedia Commons; versão reproduzida por metrodoporto.org. O diagrama mostra as seis linhas e não a posição geográfica exata dos carris. Economia e procura do jogo são simuladas.</div></section>
-<aside class="panel"><div class="tabs"><button class="tab active" data-tab="network">NETWORK</button><button class="tab" data-tab="fleet">FLEET</button><button class="tab" data-tab="finances">FINANCES</button></div><div id="panelContent" class="content"></div></aside>
+  <h2 class="section-title">YOUR RESOURCES</h2>
+  <div class="resources" id="resources"></div>
+  <h2 class="section-title">EVOLUTION LEVELS</h2>
+  <div class="levels" id="levels"></div>
+  <div class="info">Each level produces one unit of the level directly before it, every second. Buy the next level using the resource produced by the previous one.</div>
 </main>
-
 <script>
-const stations=[
-{name:"Senhor de Matosinhos",osmId:1207580774,lat:41.18819,lon:-8.68520,cost:0},
-{name:"Mercado",osmId:122579979,lat:41.18748,lon:-8.69339,cost:3500},
-{name:"Brito Capelo",osmId:2171922094,lat:41.18384,lon:-8.69144,cost:4200},
-{name:"Matosinhos Sul",osmId:122514062,lat:41.18014,lon:-8.68860,cost:4800},
-{name:"Câmara de Matosinhos",osmId:122514059,lat:41.18065,lon:-8.68125,cost:5500},
-{name:"Parque Real",osmId:280189310,lat:41.17907,lon:-8.67357,cost:6200},
-{name:"Pedro Hispano",osmId:280081500,lat:41.18034,lon:-8.66625,cost:7000},
-{name:"Estádio do Mar",osmId:122514000,lat:41.18574,lon:-8.66122,cost:7600},
-{name:"Vasco da Gama",osmId:280080436,lat:41.19030,lon:-8.66103,cost:8200},
-{name:"Senhora da Hora",osmId:122445129,lat:41.18808,lon:-8.65451,cost:9500}
+const levels=[
+ {name:"White",color:"#f5f5f5",text:"#171717"},
+ {name:"Green",color:"#35cf75",text:"#092012"},
+ {name:"Yellow",color:"#f5d547",text:"#28220a"},
+ {name:"Orange",color:"#ff963c",text:"#301707"},
+ {name:"Red",color:"#ef5353",text:"#2d0909"},
+ {name:"Blue",color:"#4c8dff",text:"#081a38"},
+ {name:"Purple",color:"#ad70ed",text:"#210d35"}
 ];
-let cash=25000,owned=1,trains=1,fare=1.4,day=1,passengers=0,revenue=0,operating=0,upgrade=0,tab="network",trainStep=0;
-const euro=n=>"€"+Math.round(n).toLocaleString("en-GB");
-const $=id=>document.getElementById(id);
-function drawMap(){
- $("stationCount").textContent=owned+" / "+stations.length;
- const line=$("routeProgress"),dots=[...document.querySelectorAll("#routeStations circle")];
- if(line&&line.getTotalLength){const length=line.getTotalLength();const ratio=(owned<=1?0:(owned-1)/(stations.length-1));line.style.strokeDasharray=(length*ratio)+" "+length;}
- dots.forEach((dot,i)=>{dot.classList.toggle("owned",i<owned);});
+const owned=[1,0,0,0,0,0,0];
+const stock=[0,0,0,0,0,0,0];
+let money=0;
+const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
+const moneyFmt=n=>"€"+fmt(n);
+const costFor=i=>10*Math.pow(1.15,owned[i]);
+function render(){
+ document.getElementById("money").textContent=moneyFmt(money);
+ document.getElementById("moneyRate").textContent="+"+moneyFmt(owned[0])+" / second";
+ document.getElementById("resources").innerHTML=levels.map((l,i)=>'<div class="resource"><div class="resource-name"><span class="swatch" style="background:'+l.color+'"></span>'+l.name+'</div><div class="resource-count">'+(i===0?fmt(stock[0]):fmt(stock[i]))+'</div><div class="resource-rate">+'+fmt(owned[i])+' / sec</div></div>').join("");
+ document.getElementById("levels").innerHTML=levels.map((l,i)=>{
+   const cost=costFor(i), available=i===0?money:stock[i-1];
+   const costLabel=i===0?moneyFmt(cost):fmt(cost)+" "+levels[i-1].name;
+   return '<div class="level" style="--level-color:'+l.color+';--button-text:'+l.text+'"><div class="level-number">LEVEL '+(i+1)+'</div><div class="level-dot" style="background:'+l.color+'"></div><div class="level-name">'+l.name+'</div><div class="level-owned">Owned: <b>'+owned[i]+'</b></div><div class="cost">Cost: '+costLabel+'</div><button class="buy" data-buy="'+i+'" '+(available+1e-9<cost?'disabled':'')+'>BUY</button></div>';
+ }).join("");
+ document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
 }
-function update(){
- $("cash").textContent=euro(cash);$("pax").textContent=passengers.toLocaleString("en-GB");$("profit").textContent=euro(revenue-operating);
- drawMap();renderPanel();
+function buy(i){
+ const cost=costFor(i);
+ if(i===0){if(money<cost)return;money-=cost;}
+ else {if(stock[i-1]<cost)return;stock[i-1]-=cost;}
+ owned[i]++;
+ render();
 }
-function renderPanel(){
- const p=$("panelContent");
- if(tab==="network"){
-  let next=stations[owned];
-  p.innerHTML='<div class="section"><h3>YOUR NETWORK</h3><div class="big">'+owned+' stations</div><div class="meter"><span style="width:'+(owned/10*100)+'%"></span></div><div class="muted">'+(10-owned)+' stations left to complete this section</div></div>'+
-  '<div class="section"><h3>NEXT STATION</h3>'+(next?'<div class="big" style="font-size:19px">'+next.name+'</div><div class="row"><span class="muted">Construction cost</span><span class="price">'+euro(next.cost)+'</span></div><button class="btn" id="buyStation" '+(cash<next.cost?'disabled':'')+'>BUY NEXT STATION</button>':'<div class="big">Line A complete!</div><div class="muted">You have reached Senhora da Hora.</div>')+'</div>'+
-  '<div class="section"><h3>TICKET PRICE</h3><div class="row"><span>Fare per journey</span><b class="price">€'+fare.toFixed(2)+'</b></div><input id="fare" type="range" min=".8" max="3" step=".1" value="'+fare+'"><div class="row muted"><span>€0.80</span><span>€3.00</span></div></div>'+
-  '<div class="notice">Stations are bought one at a time, following the existing Linha A sequence. No new track is invented.</div>';
-  const b=$("buyStation");if(b)b.onclick=()=>{if(next&&cash>=next.cost){cash-=next.cost;owned++;update();}};
-  $("fare").oninput=e=>{fare=+e.target.value;renderPanel();};
- }else if(tab==="fleet"){
-  p.innerHTML='<div class="section"><h3>FLEET OVERVIEW</h3><div class="big">'+trains+' train'+(trains===1?'':'s')+'</div><div class="muted">Trains operate automatically on your open section.</div></div><div class="section"><h3>NEW TRAIN</h3><div class="row"><span>Purchase cost</span><b class="price">€18,000</b></div><button class="btn" id="buyTrain" '+(cash<18000?'disabled':'')+'>BUY TRAIN</button></div><div class="section"><h3>ROLLING STOCK</h3><div class="row"><span>Reliability level</span><b>'+ (upgrade+1) +'/5</b></div><div class="row"><span>Upgrade cost</span><b class="price">'+euro(5000*(upgrade+1))+'</b></div><button class="btn secondary" id="upgradeTrain" '+(upgrade>=4||cash<5000*(upgrade+1)?'disabled':'')+'>UPGRADE TRAINS</button></div>';
-  const b=$("buyTrain");b.onclick=()=>{cash-=18000;trains++;update();};const u=$("upgradeTrain");u.onclick=()=>{cash-=5000*(upgrade+1);upgrade++;update();};
- }else{
-  p.innerHTML='<div class="section"><h3>DAILY FINANCIALS</h3><div class="ledger"><div class="tile"><small>Ticket revenue</small><strong class="positive">'+euro(revenue)+'</strong></div><div class="tile"><small>Operating costs</small><strong class="negative">'+euro(operating)+'</strong></div><div class="tile"><small>Net result</small><strong class="'+(revenue>=operating?'positive':'negative')+'">'+euro(revenue-operating)+'</strong></div><div class="tile"><small>Game day</small><strong>'+day+'</strong></div></div></div><div class="section"><h3>PASSENGER DEMAND</h3><div class="big">'+passengers.toLocaleString("en-GB")+'</div><div class="muted">Simulated passengers carried since opening.</div></div><div class="notice">All passenger demand, revenue and cost values are simulated for gameplay, not official Metro do Porto statistics.</div>';
- }
-}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.tab;renderPanel();});
 function tick(){
- day++;const capacity=trains*150, demand=Math.max(0,Math.round((owned*22+Math.random()*18)*(1+(fare-1.4)*-.16)));
- const carried=Math.min(capacity,demand);passengers+=carried;
- const income=carried*fare;const cost=trains*(260+owned*18)+owned*35+upgrade*35;
- revenue+=income;operating+=cost;cash+=income-cost;trainStep+=1;
- update();
+ money+=owned[0];
+ for(let i=1;i<levels.length;i++)stock[i-1]+=owned[i];
+ render();
 }
-update();setInterval(tick,15000);
+render();
+setInterval(tick,1000);
 </script>
-</body></html>
+</body>
+</html>
