@@ -20,8 +20,8 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .resource-name{font-size:12px;color:#c3cada;font-weight:750}
 .resource-count{font-size:20px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .resource-rate{font-size:11px;color:var(--muted);margin-top:1px}
-.levels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
-.level{min-width:0;border:1px solid var(--line);background:linear-gradient(160deg,#1b202c,#121620);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+.levels{display:grid;grid-template-columns:1fr;gap:9px}
+.level{min-width:0;border:1px solid var(--line);background:linear-gradient(160deg,#1b202c,#121620);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:55px 28px minmax(65px,1fr) 78px 110px 76px minmax(105px,1fr) 145px;align-items:center;text-align:center;gap:9px}
 .level-number{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:850}
 .level-dot{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff55;box-shadow:0 3px 12px #0005}
 .level-name{font-weight:850;font-size:13px}
@@ -30,10 +30,10 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .buy:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(.55)}
 .upgrade{width:100%;border:1px solid #59647a;background:#252d3d;color:#eef2fa;border-radius:9px;padding:9px 3px;font-weight:800;font-size:11px;cursor:pointer;min-height:38px}
 .upgrade:disabled{opacity:.3;cursor:not-allowed}
-.upgrade-info{font-size:10px;color:#aab4c7;line-height:1.25;min-height:25px}
+.upgrade-info{font-size:10px;color:#aab4c7;line-height:1.25;min-height:25px;display:flex;align-items:center;justify-content:center}
 .cost{font-size:11px;color:var(--muted);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.25}
 .info{margin-top:20px;border:1px solid var(--line);background:#121722;border-radius:12px;padding:13px 15px;color:var(--muted);font-size:12px;text-align:center}
-@media(max-width:680px){main{padding:17px 9px}.resources,.levels{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:10px 3px;border-radius:10px;gap:6px}.level-dot{width:20px;height:20px}.level-name{font-size:10px}.level-owned{font-size:10px}.buy{font-size:10px;min-height:36px;padding:8px 1px}.cost{font-size:9px;min-height:28px}}
+@media(max-width:680px){main{padding:17px 9px}.resources{gap:5px}.resource{padding:9px 2px;border-radius:9px}.resource-name{font-size:10px}.resource-count{font-size:15px}.resource-rate{font-size:9px}.level{padding:8px 6px;border-radius:10px;gap:5px;grid-template-columns:34px 20px minmax(42px,.8fr) 48px minmax(52px,1fr) 54px minmax(64px,1fr) 88px}.level-number{font-size:8px;letter-spacing:0}.level-dot{width:18px;height:18px}.level-name{font-size:10px}.level-owned{font-size:9px}.buy{font-size:9px;min-height:34px;padding:6px 1px}.upgrade{font-size:9px;min-height:34px;padding:6px 1px}.upgrade-info{font-size:8px;min-height:0}.cost{font-size:9px;min-height:0;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
