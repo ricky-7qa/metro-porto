@@ -20,40 +20,34 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.ledger{display:grid;grid-
 <header><div class="brand">PORTO <span>METRO</span> TYCOON <div class="muted">Build your network · 2026</div></div><div class="stats"><div class="stat">CASH <b id="cash">€25,000</b></div><div class="stat">PASSENGERS <b id="pax">0</b></div><div class="stat">STATIONS <b id="stationCount">1 / 10</b></div><div class="stat">DAILY PROFIT <b id="profit">€0</b></div></div></header>
 <main>
 <section class="panel"><div class="panelhead"><h2>NETWORK MAP · PORTO</h2><span class="tag">PORTO METRO · SCHEMATIC</span></div>
-<div id="mapwrap"><svg id="metroMap" class="map" viewBox="0 0 958 1537" role="img" aria-label="Mapa esquemático vetorial da rede do Metro do Porto">
-<rect width="958" height="1537" fill="#e9e9e5"/>
-<path d="M0 0H190L170 150 220 300 180 480 210 650 190 820 245 970 230 1150 300 1320 250 1537H0Z" fill="#c9eaff"/>
-<path d="M190 0L170 150 220 300 180 480 210 650 190 820 245 970 230 1150 300 1320 250 1537" fill="none" stroke="#61a9d8" stroke-width="2"/>
-<path d="M15 0 C0 160 60 230 80 350 S130 520 100 650 S130 820 170 930 S190 1150 250 1300" fill="none" stroke="#b6dcf0" stroke-width="2"/>
-<g opacity=".35" stroke="#d7c9a9" stroke-width="4" fill="none"><path d="M150 0L350 300 300 600 420 850 350 1100 600 1537"/><path d="M0 750L958 740M0 900L958 900M0 1100L958 1100M300 0L500 1537"/></g>
-<g id="allTracks" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M270 990 L298 1007 L282 1028 L300 1049 L298 1065 L369 1040 L421 1045 L424 1008 L439 985 L467 971 L469 957 L460 930 L466 900 L475 850 L470 800 L466 760 L460 720 L455 680 L450 640 L445 600 L440 560 L430 520 L420 480 L410 440 L400 400 L390 360" stroke="#10a9dc" stroke-width="8"/>
-<path d="M78 62 L112 105 L142 155 L180 205 L190 260 L210 310 L220 365 L245 420 L275 470 L300 520 L330 570 L360 620 L390 675 L420 720 L450 760 L460 800 L466 850 L470 900 L475 950 L480 990 L490 1035 L515 1080 L540 1110 L565 1130 L610 1155 L640 1170 L675 1185 L700 1200 L735 1175 L740 1140" stroke="#d92932" stroke-width="7"/>
-<path d="M605 605 L600 650 L560 680 L550 720 L575 775 L550 810 L525 850 L510 900 L490 935 L475 970 L466 1000 L470 1040 L515 1080 L540 1110 L565 1130 L610 1155 L640 1170 L675 1185 L700 1200 L735 1175" stroke="#76b82a" stroke-width="7"/>
-<path d="M650 990 L660 1030 L665 1080 L650 1120 L640 1170 L650 1230 L645 1280 L650 1330 L680 1380 L715 1410" stroke="#f0c419" stroke-width="7"/>
-<path d="M410 760 L430 755 L450 760 L466 800 L470 850 L475 900 L480 950 L490 990 L515 1080 L540 1110 L565 1130 L610 1155 L640 1170 L675 1185 L700 1200 L735 1175" stroke="#8d57d6" stroke-width="6"/>
-<path d="M820 1080 L860 1060 L880 1090 L860 1125 L820 1140 L790 1170 L770 1200 L740 1140 L735 1175 L700 1200 L675 1185 L640 1170 L610 1155 L565 1130 L540 1110 L515 1080 L490 1035 L475 970" stroke="#f28a20" stroke-width="7"/>
+<div id="mapwrap"><svg id="metroMap" class="map" viewBox="0 0 958 650" role="img" aria-label="Linha A do Metro do Porto">
+<rect width="958" height="650" fill="#f1f0eb"/>
+<g opacity=".5" stroke="#dedbd2" stroke-width="2" fill="none">
+ <path d="M0 120H958M0 260H958M0 400H958M0 540H958"/>
+ <path d="M130 0V650M330 0V650M530 0V650M730 0V650"/>
 </g>
+<g id="allTracks" fill="none" stroke="#10a9dc" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M180 420 L250 455 L330 490 L410 520 L490 535 L570 490 L650 465 L700 410 L760 350 L825 300"/>
+</g>
+<text x="60" y="65" fill="#167da0" font-size="24" font-weight="800" letter-spacing="3">LINE A</text>
+<text x="60" y="92" fill="#687785" font-size="13" font-weight="600">SENHOR DE MATOSINHOS → SENHORA DA HORA</text>
 <g id="mapStations"></g>
-<g fill="#15283a" font-family="system-ui,sans-serif" font-size="16" font-weight="700">
-<text x="20" y="35">PÓVOA DE VARZIM</text><text x="610" y="590">ISMAI</text><text x="650" y="985">HOSPITAL SÃO JOÃO</text><text x="805" y="1050">FÂNZERES</text><text x="730" y="1510">VILA D'ESTE</text>
-</g>
 </svg></div>
-<div class="mapnote">Mapa redesenhado em SVG com as posições relativas e curvas do plano de rede de referência. Os traçados são esquemáticos, não coordenadas GPS. Economia e procura são simuladas.</div></section>
+<div class="mapnote">Mapa simplificado da Linha A, de Senhor de Matosinhos até Senhora da Hora. A posição é esquemática; economia e procura são simuladas.</div></section>
 <aside class="panel"><div class="tabs"><button class="tab active" data-tab="network">NETWORK</button><button class="tab" data-tab="fleet">FLEET</button><button class="tab" data-tab="finances">FINANCES</button></div><div id="panelContent" class="content"></div></aside>
 </main>
 <script>
 const stations=[
-{name:"Senhor de Matosinhos",x:270,y:990,cost:0,dx:12,dy:-12},
-{name:"Mercado",x:298,y:1007,cost:3500,dx:-6,dy:24},
-{name:"Brito Capelo",x:282,y:1028,cost:4200,dx:-70,dy:7},
-{name:"Matosinhos Sul",x:300,y:1049,cost:4800,dx:-70,dy:14},
-{name:"Câmara de Matosinhos",x:298,y:1065,cost:5500,dx:-95,dy:20},
-{name:"Parque Real",x:369,y:1040,cost:6200,dx:-45,dy:24},
-{name:"Pedro Hispano",x:421,y:1045,cost:7000,dx:-30,dy:24},
-{name:"Estádio do Mar",x:424,y:1008,cost:7600,dx:-55,dy:15},
-{name:"Vasco da Gama",x:439,y:985,cost:8200,dx:-55,dy:-10},
-{name:"Senhora da Hora",x:467,y:971,cost:9500,dx:18,dy:-2}
+{name:"Senhor de Matosinhos",x:180,y:420,cost:0,dx:-8,dy:-18},
+{name:"Mercado",x:250,y:455,cost:3500,dx:-22,dy:28},
+{name:"Brito Capelo",x:330,y:490,cost:4200,dx:-28,dy:-16},
+{name:"Matosinhos Sul",x:410,y:520,cost:4800,dx:-38,dy:28},
+{name:"Câmara de Matosinhos",x:490,y:535,cost:5500,dx:-60,dy:-18},
+{name:"Parque Real",x:570,y:490,cost:6200,dx:-32,dy:28},
+{name:"Pedro Hispano",x:650,y:465,cost:7000,dx:-38,dy:-18},
+{name:"Estádio do Mar",x:700,y:410,cost:7600,dx:-42,dy:-18},
+{name:"Vasco da Gama",x:760,y:350,cost:8200,dx:-38,dy:-18},
+{name:"Senhora da Hora",x:825,y:300,cost:9500,dx:12,dy:-10}
 ];
 let cash=25000,owned=1,trains=1,fare=1.4,day=1,passengers=0,revenue=0,operating=0,upgrade=0,tab="network",trainStep=0;
 const euro=n=>"€"+Math.round(n).toLocaleString("en-GB");
