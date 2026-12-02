@@ -385,7 +385,7 @@ function renderStats(){
  document.getElementById("statistics").innerHTML=stats.map(s=>'<div class="feature-card"><div class="feature-title">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div></div>').join("");
 }
 function renderPrestige(){
- const gain=Math.floor(Math.sqrt(state.runEarned/1500000000));
+ const gain=Math.floor(Math.pow(state.runEarned/5000000000,1/2.5));
  document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
  document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1500000000-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
  const b=document.getElementById("prestigeButton");b.disabled=gain<1;b.textContent=gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
@@ -398,7 +398,7 @@ document.getElementById("resetProgress").addEventListener("click",()=>{
  location.reload();
 });
 function prestige(){
- const gain=Math.floor(Math.sqrt(state.runEarned/1500000000));if(gain<1)return;
+ const gain=Math.floor(Math.pow(state.runEarned/5000000000,1/2.5));if(gain<1)return;
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
  state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
