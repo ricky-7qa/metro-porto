@@ -258,7 +258,7 @@ function prestige(){
 }
 function tick(){
  const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.playSeconds++;
- for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*productionMultiplier(i)*globalMultiplier();
+ for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*productionMultiplier(i);
  state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();render();save();
 }
 render();save();setInterval(tick,1000);
