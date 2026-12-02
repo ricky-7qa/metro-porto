@@ -183,7 +183,7 @@ const prestigeShopOffers=[
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],activeChallenge:"",challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
@@ -438,10 +438,23 @@ function renderChallengeBoard(){
  }).join("");
  root.querySelectorAll("[data-challenge]").forEach(b=>b.addEventListener("click",()=>startChallenge(b.dataset.challenge)));
 }
+function restoreChallengeRun(){
+ const saved=state.challengeSavedRun;
+ if(!saved)return;
+ money=saved.money;owned=saved.owned;upgradeLevels=saved.upgradeLevels;
+ state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;
+ state.boughtMultipliers=saved.boughtMultipliers;state.runEarned=saved.runEarned;
+ state.challengeSavedRun=null;
+}
 function startChallenge(id){
  const ch=challengeOffers.find(x=>x.id===id);
  if(!ch||state.activeChallenge||(state.completedChallenges||[]).includes(id))return;
- state.activeChallenge=id;state.challengeStartEarned=state.runEarned;state.challengeStartPurchases=state.totalPurchases;state.challengeStartPurple=owned[6];render();save();
+ state.challengeSavedRun={money,owned:[...owned],upgradeLevels:[...upgradeLevels],boughtMultipliers:[...state.boughtMultipliers],runEarned:state.runEarned};
+ money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];
+ state.boughtMultipliers=[];state.runEarned=0;
+ state.activeChallenge=id;state.challengeStartEarned=0;state.challengeStartPurchases=state.totalPurchases;state.challengeStartPurple=0;
+ state.activeEvent="";state.eventSeconds=0;state.eventCooldown=180;
+ render();save();
 }
 function checkChallenge(){
  if(!state.activeChallenge)return;
@@ -449,12 +462,13 @@ function checkChallenge(){
  if(challengeProgress(ch)<ch.goal)return;
  state.completedChallenges=state.completedChallenges||[];if(!state.completedChallenges.includes(ch.id))state.completedChallenges.push(ch.id);
  state.prestigePoints+=ch.reward;state.totalPrestigePoints=(state.totalPrestigePoints||0)+ch.reward;state.activeChallenge="";
+ restoreChallengeRun();
 }
 function renderPrestige(){
  const gain=Math.floor(Math.pow(state.runEarned/1e21,1/2.5));
  document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
- document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1e21-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
- const b=document.getElementById("prestigeButton");b.disabled=gain<1;b.textContent=gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
+ document.getElementById("prestigeStatus").textContent=state.activeChallenge?"Prestige is unavailable during a challenge. Complete it to return to your normal run.":gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1e21-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
+ const b=document.getElementById("prestigeButton");b.disabled=!!state.activeChallenge||gain<1;b.textContent=state.activeChallenge?"CHALLENGE ACTIVE":gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
 }
 document.getElementById("prestigeButton").addEventListener("click",prestige);
 document.getElementById("refreshPage").addEventListener("click",()=>location.reload());
@@ -464,6 +478,7 @@ document.getElementById("resetProgress").addEventListener("click",()=>{
  location.reload();
 });
 function prestige(){
+ if(state.activeChallenge)return;
  const gain=Math.floor(Math.pow(state.runEarned/1e21,1/2.5));if(gain<1)return;
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
  if(state.activeChallenge)state.activeChallenge="";state.prestigePoints+=gain;state.totalPrestigePoints=(state.totalPrestigePoints||0)+gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
