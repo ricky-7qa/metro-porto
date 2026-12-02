@@ -402,6 +402,7 @@ function prestige(){
  state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
 function tick(){
+ if(state.dailyDate!==dailyKey()){state.dailyDate=dailyKey();state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
  if(state.activeEvent){state.eventSeconds--;if(state.eventSeconds<=0){state.activeEvent="";state.eventSeconds=0;}}
  else {state.eventCooldown--;if(state.eventCooldown<=0){state.activeEvent=Math.random()<0.5?"cash":"chain";state.eventSeconds=30;state.eventCooldown=180+Math.floor(Math.random()*181);}}
  const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;state.playSeconds++;
