@@ -177,13 +177,14 @@ const prestigeShopOffers=[
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,prestigeShopLevels:[0,0,0],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
  if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7)state={...freshState(),...saved};
 }catch(e){}
 if(!Array.isArray(state.prestigeShopLevels)||state.prestigeShopLevels.length!==3)state.prestigeShopLevels=[0,0,0];
+if(!Number.isFinite(state.totalPrestigePoints))state.totalPrestigePoints=state.prestigePoints||0;
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 let offlineReward=0,offlineElapsed=0;
 const dailyKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -228,7 +229,7 @@ function maxUpgradeFor(i){
 const upgradeCostFor=i=>(i===0?35:15)*Math.pow(2,upgradeLevels[i]);
 const productionMultiplier=i=>1+upgradeLevels[i]*0.08;
 const achievementBonus=()=>1+state.achievements.length*0.01;
-const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.prestigePoints*0.05)*Math.pow(1.1,state.prestigeShopLevels[0]||0);
+const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.1,state.prestigeShopLevels[0]||0);
 const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
 const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
 const milestoneBonus=()=>1+state.milestones.length*0.005;
@@ -425,7 +426,7 @@ document.getElementById("resetProgress").addEventListener("click",()=>{
 function prestige(){
  const gain=Math.floor(Math.pow(state.runEarned/1e21,1/2.5));if(gain<1)return;
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
- state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
+ state.prestigePoints+=gain;state.totalPrestigePoints=(state.totalPrestigePoints||0)+gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
 function tick(){
  if(state.dailyDate!==dailyKey()){state.dailyDate=dailyKey();state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
