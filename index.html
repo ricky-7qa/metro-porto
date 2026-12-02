@@ -60,6 +60,26 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .achievement-reward{font-size:11px;color:#8ce4a4;white-space:nowrap;font-weight:800}
 #prestigeStatus{font-size:12px;color:var(--muted);margin:7px 0}
 @media(max-width:680px){.panel-section{padding:11px;margin-top:17px}.panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-card{padding:9px}.stat-value{font-size:16px}.feature-title{font-size:12px}}
+
+/* New progression systems */
+.mission-row,.research-row,.milestone-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#0e131d;border:1px solid var(--line);border-radius:9px;margin-top:8px}
+.mission-row.done,.milestone-row.done{border-color:#38684c}
+.progress-track{height:6px;background:#252d3b;border-radius:8px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:#71d99a;border-radius:8px}
+.mission-copy,.research-copy,.milestone-copy{min-width:0;flex:1}
+.mission-name,.research-name,.milestone-name{font-size:12px;font-weight:850}
+.mission-desc,.research-desc,.milestone-desc{font-size:10px;color:var(--muted);margin-top:3px}
+.small-action{border:1px solid #59647a;background:#283247;color:#f4f6fb;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
+.small-action:disabled{opacity:.35;cursor:not-allowed}
+.event-banner{display:none;margin:14px auto 0;padding:10px 14px;max-width:620px;border:1px solid #92743a;background:#2c2516;color:#ffe4a3;border-radius:10px;font-size:12px;font-weight:800}
+.offline-overlay{position:fixed;inset:0;z-index:10;background:#05070bdc;display:none;align-items:center;justify-content:center;padding:18px}
+.offline-card{width:min(420px,100%);background:#171e2b;border:1px solid #46536b;border-radius:16px;padding:22px;text-align:center;box-shadow:0 20px 70px #0009}
+.offline-card h2{margin:0 0 8px;font-size:20px}
+.offline-amount{font-size:30px;font-weight:950;color:#8ce4a4;margin:12px 0}
+.chart-bars{height:150px;display:flex;align-items:end;gap:4px;padding:12px 4px 0;border-bottom:1px solid var(--line)}
+.chart-bar{flex:1;min-width:3px;background:linear-gradient(180deg,#8ce4a4,#397b9a);border-radius:4px 4px 0 0;opacity:.85}
+.chart-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:7px}
+@media(max-width:680px){.mission-row,.research-row,.milestone-row{gap:7px;padding:8px}.small-action{padding:7px 8px;font-size:9px}.mission-name,.research-name,.milestone-name{font-size:11px}.chart-bars{height:115px}}
 </style>
 </head>
 <body>
@@ -68,11 +88,32 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
   <div class="brand">M E R G E</div>
   <div class="money" id="money">€10</div>
   <div class="rate" id="moneyRate">+€1 / second</div>
+  <div class="event-banner" id="eventBanner"></div>
 </header>
 <main>
   <h2 class="section-title">EVOLUTION LEVELS</h2>
   <div class="levels" id="levels"></div>
   <div class="info">Each level generates the level directly before it every second. Buying a higher level consumes units of the previous level.</div>
+  <section class="panel-section">
+    <h2 class="section-title">DAILY MISSIONS</h2>
+    <div id="dailyMissions"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">RESEARCH TREE</h2>
+    <div class="panel-grid" id="researchTree"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">MILESTONES</h2>
+    <div class="panel-grid" id="milestones"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">PRODUCTION DASHBOARD</h2>
+    <div class="feature-card">
+      <div class="feature-title">Recent cash production</div>
+      <div class="chart-bars" id="dashboardChart"></div>
+      <div class="chart-legend"><span>Older</span><span>Latest</span></div>
+    </div>
+  </section>
   <section class="panel-section">
     <h2 class="section-title">GLOBAL MULTIPLIERS</h2>
     <div class="panel-grid" id="multipliers"></div>
@@ -95,6 +136,15 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
     </div>
   </section>
 </main>
+<div class="offline-overlay" id="offlineOverlay">
+ <div class="offline-card">
+  <h2>WELCOME BACK!</h2>
+  <div class="feature-desc" id="offlineTime"></div>
+  <div class="offline-amount" id="offlineAmount">€0</div>
+  <div class="feature-desc">Your colors kept producing while you were away.</div>
+  <button class="feature-button" id="offlineClose">COLLECT</button>
+ </div>
+</div>
 <script>
 const levels=[
  {name:"White",color:"#f5f5f5",text:"#171717"},
@@ -116,13 +166,22 @@ const multiplierOffers=[
  {name:"Production Boost II",desc:"Double cash production.",factor:2,cost:250000},
  {name:"Production Boost III",desc:"Triple cash production.",factor:3,cost:3000000}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[]});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
  if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7)state={...freshState(),...saved};
 }catch(e){}
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
+let offlineReward=0,offlineElapsed=0;
+const dailyKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+if(state.dailyDate!==dailyKey()){state.dailyDate=dailyKey();state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
+const researchOffers=[
+ {id:"cashflow",name:"Cashflow Theory",desc:"+25% cash production.",cost:50000,resource:0,cashFactor:1.25,chainFactor:1},
+ {id:"chain",name:"Chain Reaction",desc:"+20% color-chain production.",cost:25,resource:1,cashFactor:1,chainFactor:1.2},
+ {id:"advanced",name:"Advanced Synthesis",desc:"+35% color-chain production.",cost:50,resource:2,cashFactor:1,chainFactor:1.35}
+];
+const milestoneTargets=[10,100,1000];
 const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tg","Utg","Dtg","Ttg","Qatg","Qitg","Sxtg","Sptg","Octg","Notg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"];
 const fmt=n=>{
  if(!Number.isFinite(n))return "∞";
@@ -158,9 +217,93 @@ const upgradeCostFor=i=>(i===0?35:15)*Math.pow(2,upgradeLevels[i]);
 const productionMultiplier=i=>1+upgradeLevels[i]*0.08;
 const achievementBonus=()=>1+state.achievements.length*0.01;
 const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.prestigePoints*0.05);
-const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier();
+const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
+const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
+const milestoneBonus=()=>1+state.milestones.length*0.005;
+const eventCash=()=>state.activeEvent==="cash"?2:1;
+const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneBonus()*eventCash();
+const chainRate=i=>productionMultiplier(i)*researchChain()*(state.activeEvent==="chain"?2:1);
+function applyOfflineProgress(){
+ const now=Date.now(),last=Number(state.lastSaveAt||now);
+ offlineElapsed=Math.max(0,Math.min(28800,Math.floor((now-last)/1000)));
+ if(offlineElapsed>0){
+   for(let t=0;t<offlineElapsed;t++){
+     const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;
+     for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*chainRate(i);
+   }
+   offlineReward=money-state.money;
+   state.offlineSeconds=(state.offlineSeconds||0)+offlineElapsed;
+ }
+ state.lastSaveAt=now;
+}
+function checkMilestones(){
+ let changed=false;
+ levels.forEach((level,i)=>milestoneTargets.forEach(target=>{
+   const id=i+"-"+target;
+   if(owned[i]>=target&&!state.milestones.includes(id)){state.milestones.push(id);changed=true;}
+ }));
+ if(changed)save();
+}
+function renderDailyMissions(){
+ const missions=[
+  {id:"earn",name:"Cash Collector",desc:"Earn €500 today.",progress:Math.min(1,state.dailyEarned/500),reward:250},
+  {id:"buy",name:"Busy Merger",desc:"Make 10 purchases today.",progress:Math.min(1,state.dailyPurchases/10),reward:500},
+  {id:"green",name:"Going Green",desc:"Own at least 1 Green.",progress:owned[1]>=1?1:0,reward:750}
+ ];
+ document.getElementById("dailyMissions").innerHTML=missions.map(m=>{
+  const done=m.progress>=1,claimed=state.dailyClaims.includes(m.id);
+  return '<div class="mission-row '+(done?'done':'')+'"><div class="mission-copy"><div class="mission-name">'+m.name+'</div><div class="mission-desc">'+m.desc+' · '+Math.floor(m.progress*100)+'%</div><div class="progress-track"><div class="progress-fill" style="width:'+(m.progress*100)+'%"></div></div></div><button class="small-action" data-claim="'+m.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'CLAIMED':'CLAIM · '+moneyFmt(m.reward))+'</button></div>';
+ }).join("");
+ document.querySelectorAll("[data-claim]").forEach(b=>b.addEventListener("click",()=>claimMission(b.dataset.claim)));
+}
+function claimMission(id){
+ const rewards={earn:250,buy:500,green:750};
+ if(!rewards[id]||state.dailyClaims.includes(id))return;
+ const valid=id==="earn"?state.dailyEarned>=500:id==="buy"?state.dailyPurchases>=10:owned[1]>=1;
+ if(!valid)return;
+ state.dailyClaims.push(id);money+=rewards[id];state.totalEarned+=rewards[id];state.runEarned+=rewards[id];render();save();
+}
+function renderResearch(){
+ document.getElementById("researchTree").innerHTML=researchOffers.map(r=>{
+  const bought=state.research.includes(r.id),available=r.resource===0?money:owned[r.resource-1],costLabel=r.resource===0?moneyFmt(r.cost):fmt(r.cost)+" "+levels[r.resource-1].name;
+  return '<div class="feature-card"><div class="feature-title">'+r.name+'</div><div class="feature-desc">'+r.desc+'</div><button class="feature-button" data-research="'+r.id+'" '+(bought||available<r.cost?'disabled':'')+'>'+(bought?'RESEARCHED':'RESEARCH · '+costLabel)+'</button></div>';
+ }).join("");
+ document.querySelectorAll("[data-research]").forEach(b=>b.addEventListener("click",()=>buyResearch(b.dataset.research)));
+}
+function buyResearch(id){
+ const r=researchOffers.find(x=>x.id===id);if(!r||state.research.includes(id))return;
+ const available=r.resource===0?money:owned[r.resource-1];if(available<r.cost)return;
+ if(r.resource===0){money-=r.cost;state.totalSpent+=r.cost;}else owned[r.resource-1]-=r.cost;
+ state.research.push(id);state.totalPurchases++;render();save();
+}
+function renderMilestones(){
+ const items=[];
+ levels.forEach((l,i)=>milestoneTargets.forEach(target=>{
+  const id=i+"-"+target,done=state.milestones.includes(id);
+  items.push('<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Unlocked · permanent +0.5% cash production':'Reach '+fmt(target)+' '+l.name+' · reward: +0.5% cash production')+'</div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>');
+ }));
+ document.getElementById("milestones").innerHTML=items.join("");
+}
+function renderDashboard(){
+ const values=(state.history||[]).map(x=>Number(x.rate)||0);
+ const max=Math.max(1,...values);
+ document.getElementById("dashboardChart").innerHTML=values.length?values.map(v=>'<div class="chart-bar" title="'+moneyFmt(v)+'/s" style="height:'+Math.max(3,v/max*100)+'%"></div>').join(""):'<div style="color:var(--muted);font-size:11px;margin:auto">Collecting data…</div>';
+}
+function renderEvent(){
+ const b=document.getElementById("eventBanner");
+ if(!state.activeEvent){b.style.display="none";return;}
+ b.style.display="block";
+ b.textContent=(state.activeEvent==="cash"?"CASH RUSH: 2× cash production": "CHAIN SURGE: 2× color-chain production")+" · "+state.eventSeconds+"s remaining";
+}
+function showOfflineReward(){
+ if(offlineReward<=0)return;
+ const overlay=document.getElementById("offlineOverlay");
+ document.getElementById("offlineAmount").textContent=moneyFmt(offlineReward);
+ document.getElementById("offlineTime").textContent="You were away for "+Math.floor(offlineElapsed/3600)+"h "+Math.floor(offlineElapsed%3600/60)+"m. Offline production is capped at 8 hours.";
+ overlay.style.display="flex";
+}
 function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
-function save(){syncState();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
+function save(){syncState();state.lastSaveAt=Date.now();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
 function render(){
  document.getElementById("money").textContent=moneyFmt(money);
  document.getElementById("moneyRate").textContent="+"+moneyFmt(currentRate())+" / second";
@@ -177,33 +320,33 @@ function render(){
  document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  document.querySelectorAll("[data-upgrade-max]").forEach(b=>b.addEventListener("click",()=>buyUpgradeMax(Number(b.dataset.upgradeMax))));
- renderMultipliers();renderAchievements();renderStats();renderPrestige();
+ renderMultipliers();renderAchievements();renderStats();renderPrestige();renderDailyMissions();renderResearch();renderMilestones();renderDashboard();renderEvent();
 }
 function buy(i){
  const cost=costFor(i);
  if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- owned[i]++;state.totalPurchases++;render();save();
+ owned[i]++;state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 function buyMax(i){
  const {count,total}=maxBuyFor(i);
  if(count<1)return;
  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
  else owned[i-1]=Math.max(0,owned[i-1]-total);
- owned[i]+=count;state.totalPurchases+=count;render();save();
+ owned[i]+=count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
 }
 function buyUpgradeMax(i){
  const {count,total}=maxUpgradeFor(i);
  if(count<1)return;
  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
  else owned[i-1]=Math.max(0,owned[i-1]-total);
- upgradeLevels[i]+=count;state.totalPurchases+=count;render();save();
+ upgradeLevels[i]+=count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
 }
 function buyUpgrade(i){
  const cost=upgradeCostFor(i);
  if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- upgradeLevels[i]++;state.totalPurchases++;render();save();
+ upgradeLevels[i]++;state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 function renderMultipliers(){
  document.getElementById("multipliers").innerHTML=multiplierOffers.map((m,i)=>{
@@ -214,7 +357,7 @@ function renderMultipliers(){
 }
 function buyMultiplier(i){
  const m=multiplierOffers[i];if(state.boughtMultipliers.includes(i)||money<m.cost)return;
- money-=m.cost;state.totalSpent+=m.cost;state.totalPurchases++;state.boughtMultipliers.push(i);render();save();
+ money-=m.cost;state.totalSpent+=m.cost;state.totalPurchases++;state.dailyPurchases++;state.boughtMultipliers.push(i);render();save();
 }
 function checkAchievements(){
  let changed=false;
@@ -257,11 +400,17 @@ function prestige(){
  state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
 function tick(){
- const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.playSeconds++;
- for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*productionMultiplier(i);
- state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();render();save();
+ if(state.activeEvent){state.eventSeconds--;if(state.eventSeconds<=0){state.activeEvent="";state.eventSeconds=0;}}
+ else {state.eventCooldown--;if(state.eventCooldown<=0){state.activeEvent=Math.random()<0.5?"cash":"chain";state.eventSeconds=30;state.eventCooldown=180+Math.floor(Math.random()*181);}}
+ const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;state.playSeconds++;
+ for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*chainRate(i);
+ if(state.playSeconds%10===0){state.history=state.history||[];state.history.push({rate:currentRate(),time:Date.now()});if(state.history.length>24)state.history.shift();}
+ state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();
 }
-render();save();setInterval(tick,1000);
+document.getElementById("offlineClose").addEventListener("click",()=>{document.getElementById("offlineOverlay").style.display="none";});
+applyOfflineProgress();
+checkMilestones();
+render();save();showOfflineReward();setInterval(tick,1000);
 </script>
 </body>
 </html>
