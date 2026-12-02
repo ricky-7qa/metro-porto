@@ -112,9 +112,9 @@ const achievements=[
  {id:"purple100",name:"Master Merger",desc:"Own 100 Purple.",check:s=>s.owned[6]>=100}
 ];
 const multiplierOffers=[
- {name:"Production Boost I",desc:"Increase all production by 50%.",factor:1.5,cost:10000},
- {name:"Production Boost II",desc:"Double all production.",factor:2,cost:100000},
- {name:"Production Boost III",desc:"Triple all production.",factor:3,cost:1000000}
+ {name:"Production Boost I",desc:"Increase cash production by 50%.",factor:1.5,cost:20000},
+ {name:"Production Boost II",desc:"Double cash production.",factor:2,cost:250000},
+ {name:"Production Boost III",desc:"Triple cash production.",factor:3,cost:3000000}
 ];
 const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[]});
 let state=freshState();
@@ -132,30 +132,30 @@ const fmt=n=>{
  return n.toExponential(2);
 };
 const moneyFmt=n=>"€"+fmt(n);
-const costFor=i=>10*Math.pow(1.15,owned[i]);
+const costFor=i=>10*Math.pow(1.15,i)*Math.pow(1.18,owned[i]);
 function maxBuyFor(i){
  const available=i===0?money:owned[i-1];
  const firstCost=costFor(i);
  if(available+1e-9<firstCost)return {count:0,total:0};
- let count=Math.max(0,Math.floor(Math.log1p(available*0.15/firstCost)/Math.log(1.15)));
- let total=firstCost*(Math.pow(1.15,count)-1)/0.15;
- while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(1.15,count)-1)/0.15;}
- while(firstCost*Math.pow(1.15,count)<=available-total+1e-7){total+=firstCost*Math.pow(1.15,count);count++;}
+ let count=Math.max(0,Math.floor(Math.log1p(available*0.18/firstCost)/Math.log(1.18)));
+ let total=firstCost*(Math.pow(1.18,count)-1)/0.18;
+ while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(1.18,count)-1)/0.18;}
+ while(firstCost*Math.pow(1.18,count)<=available-total+1e-7){total+=firstCost*Math.pow(1.18,count);count++;}
  return {count,total};
 }
 function maxUpgradeFor(i){
  const available=i===0?money:owned[i-1];
  const firstCost=upgradeCostFor(i);
  if(available+1e-9<firstCost)return {count:0,total:0};
- const ratio=1.8;
+ const ratio=2.0;
  let count=Math.max(0,Math.floor(Math.log1p(available*(ratio-1)/firstCost)/Math.log(ratio)));
  let total=firstCost*(Math.pow(ratio,count)-1)/(ratio-1);
  while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(ratio,count)-1)/(ratio-1);}
  while(firstCost*Math.pow(ratio,count)<=available-total+1e-7){total+=firstCost*Math.pow(ratio,count);count++;}
  return {count,total};
 }
-const upgradeCostFor=i=>(i===0?25:10)*Math.pow(1.8,upgradeLevels[i]);
-const productionMultiplier=i=>1+upgradeLevels[i]*0.1;
+const upgradeCostFor=i=>(i===0?35:15)*Math.pow(2,upgradeLevels[i]);
+const productionMultiplier=i=>1+upgradeLevels[i]*0.08;
 const achievementBonus=()=>1+state.achievements.length*0.01;
 const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.prestigePoints*0.05);
 const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier();
@@ -239,9 +239,9 @@ function renderStats(){
  document.getElementById("statistics").innerHTML=stats.map(s=>'<div class="feature-card"><div class="feature-title">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div></div>').join("");
 }
 function renderPrestige(){
- const gain=Math.floor(Math.sqrt(state.runEarned/1000000000));
+ const gain=Math.floor(Math.sqrt(state.runEarned/1500000000));
  document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
- document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1000000000-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
+ document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1500000000-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
  const b=document.getElementById("prestigeButton");b.disabled=gain<1;b.textContent=gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
 }
 document.getElementById("prestigeButton").addEventListener("click",prestige);
@@ -252,7 +252,7 @@ document.getElementById("resetProgress").addEventListener("click",()=>{
  location.reload();
 });
 function prestige(){
- const gain=Math.floor(Math.sqrt(state.runEarned/1000000000));if(gain<1)return;
+ const gain=Math.floor(Math.sqrt(state.runEarned/1500000000));if(gain<1)return;
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
  state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
