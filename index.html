@@ -444,12 +444,13 @@ function restoreChallengeRun(){
  money=saved.money;owned=saved.owned;upgradeLevels=saved.upgradeLevels;
  state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;
  state.boughtMultipliers=saved.boughtMultipliers;state.runEarned=saved.runEarned;
+ state.activeEvent=saved.activeEvent||"";state.eventSeconds=saved.eventSeconds||0;state.eventCooldown=saved.eventCooldown||180;
  state.challengeSavedRun=null;
 }
 function startChallenge(id){
  const ch=challengeOffers.find(x=>x.id===id);
  if(!ch||state.activeChallenge||(state.completedChallenges||[]).includes(id))return;
- state.challengeSavedRun={money,owned:[...owned],upgradeLevels:[...upgradeLevels],boughtMultipliers:[...state.boughtMultipliers],runEarned:state.runEarned};
+ state.challengeSavedRun={money,owned:[...owned],upgradeLevels:[...upgradeLevels],boughtMultipliers:[...state.boughtMultipliers],runEarned:state.runEarned,activeEvent:state.activeEvent,eventSeconds:state.eventSeconds,eventCooldown:state.eventCooldown};
  money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];
  state.boughtMultipliers=[];state.runEarned=0;
  state.activeChallenge=id;state.challengeStartEarned=0;state.challengeStartPurchases=state.totalPurchases;state.challengeStartPurple=0;
