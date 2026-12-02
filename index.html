@@ -136,6 +136,11 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
       <button class="feature-button" id="prestigeButton">PRESTIGE</button>
     </div>
   </section>
+  <section class="panel-section">
+    <h2 class="section-title">PRESTIGE SHOP</h2>
+    <div class="feature-desc">Spend Prestige Points on permanent upgrades. These upgrades survive every Prestige reset.</div>
+    <div id="prestigeShop"></div>
+  </section>
 </main>
 <div class="offline-overlay" id="offlineOverlay">
  <div class="offline-card">
@@ -166,13 +171,19 @@ const multiplierOffers=[
  {name:"Production Boost I",desc:"Increase cash production by 50%.",factor:1.5,cost:20000},
  {name:"Production Boost II",desc:"Double cash production.",factor:2,cost:250000},
  {name:"Production Boost III",desc:"Triple cash production.",factor:3,cost:3000000}
+ ];
+const prestigeShopOffers=[
+ {name:"Cash Core",desc:"+10% cash production per level.",max:10,baseCost:1,costStep:1},
+ {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
+ {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,prestigeShopLevels:[0,0,0],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
  if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7)state={...freshState(),...saved};
 }catch(e){}
+if(!Array.isArray(state.prestigeShopLevels)||state.prestigeShopLevels.length!==3)state.prestigeShopLevels=[0,0,0];
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 let offlineReward=0,offlineElapsed=0;
 const dailyKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -217,16 +228,16 @@ function maxUpgradeFor(i){
 const upgradeCostFor=i=>(i===0?35:15)*Math.pow(2,upgradeLevels[i]);
 const productionMultiplier=i=>1+upgradeLevels[i]*0.08;
 const achievementBonus=()=>1+state.achievements.length*0.01;
-const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.prestigePoints*0.05);
+const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.prestigePoints*0.05)*Math.pow(1.1,state.prestigeShopLevels[0]||0);
 const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
 const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
 const milestoneBonus=()=>1+state.milestones.length*0.005;
 const eventCash=()=>state.activeEvent==="cash"?2:1;
 const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneBonus()*eventCash();
-const chainRate=i=>productionMultiplier(i)*researchChain()*(state.activeEvent==="chain"?2:1);
+const chainRate=i=>productionMultiplier(i)*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*(state.activeEvent==="chain"?2:1);
 function applyOfflineProgress(){
  const now=Date.now(),last=Number(state.lastSaveAt||now);
- offlineElapsed=Math.max(0,Math.min(28800,Math.floor((now-last)/1000)));
+ offlineElapsed=Math.max(0,Math.min(28800+(state.prestigeShopLevels[2]||0)*7200,Math.floor((now-last)/1000)));
  if(offlineElapsed>0){
    if(state.activeEvent){state.eventSeconds=Math.max(0,state.eventSeconds-offlineElapsed);if(state.eventSeconds===0)state.activeEvent="";}
    else state.eventCooldown=Math.max(0,state.eventCooldown-offlineElapsed);
@@ -323,7 +334,7 @@ function render(){
  document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  document.querySelectorAll("[data-upgrade-max]").forEach(b=>b.addEventListener("click",()=>buyUpgradeMax(Number(b.dataset.upgradeMax))));
- renderMultipliers();renderAchievements();renderStats();renderPrestige();renderDailyMissions();renderResearch();renderMilestones();renderDashboard();renderEvent();
+ renderMultipliers();renderAchievements();renderStats();renderPrestige();renderPrestigeShop();renderDailyMissions();renderResearch();renderMilestones();renderDashboard();renderEvent();
 }
 function buy(i){
  const cost=costFor(i);
@@ -383,6 +394,20 @@ function renderStats(){
  ["Current multiplier","x"+globalMultiplier().toFixed(2)]
  ];
  document.getElementById("statistics").innerHTML=stats.map(s=>'<div class="feature-card"><div class="feature-title">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div></div>').join("");
+}
+function renderPrestigeShop(){
+ const root=document.getElementById("prestigeShop");
+ root.innerHTML=prestigeShopOffers.map((o,i)=>{
+  const level=state.prestigeShopLevels[i]||0,cost=o.baseCost+level*o.costStep,maxed=level>=o.max;
+  return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+'</div></div><button class="small-action" data-prestige-shop="'+i+'" '+(maxed||state.prestigePoints<cost?'disabled':'')+'>'+(maxed?'MAX LEVEL':'BUY · '+cost+' PP')+'</button></div>';
+ }).join("");
+ root.querySelectorAll("[data-prestige-shop]").forEach(b=>b.addEventListener("click",()=>buyPrestigeShop(Number(b.dataset.prestigeShop))));
+}
+function buyPrestigeShop(i){
+ const o=prestigeShopOffers[i];if(!o)return;
+ const level=state.prestigeShopLevels[i]||0,cost=o.baseCost+level*o.costStep;
+ if(level>=o.max||state.prestigePoints<cost)return;
+ state.prestigePoints-=cost;state.prestigeShopLevels[i]=level+1;render();save();
 }
 function renderPrestige(){
  const gain=Math.floor(Math.pow(state.runEarned/1e21,1/2.5));
