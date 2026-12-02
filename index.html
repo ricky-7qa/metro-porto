@@ -123,7 +123,14 @@ try{
  if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7)state={...freshState(),...saved};
 }catch(e){}
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
-const fmt=n=>n>=1e12?(n/1e12).toFixed(2)+"T":n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\\.0$/,"");
+const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tg","Utg","Dtg","Ttg","Qatg","Qitg","Sxtg","Sptg","Octg","Notg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"];
+const fmt=n=>{
+ if(!Number.isFinite(n))return "∞";
+ if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\\.0$/,"");
+ const group=Math.floor(Math.log10(Math.abs(n))/3);
+ if(group<suffixes.length)return (n/Math.pow(1000,group)).toFixed(2)+suffixes[group];
+ return n.toExponential(2);
+};
 const moneyFmt=n=>"€"+fmt(n);
 const costFor=i=>10*Math.pow(1.15,owned[i]);
 function maxBuyFor(i){
