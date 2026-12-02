@@ -227,6 +227,8 @@ function applyOfflineProgress(){
  const now=Date.now(),last=Number(state.lastSaveAt||now);
  offlineElapsed=Math.max(0,Math.min(28800,Math.floor((now-last)/1000)));
  if(offlineElapsed>0){
+   if(state.activeEvent){state.eventSeconds=Math.max(0,state.eventSeconds-offlineElapsed);if(state.eventSeconds===0)state.activeEvent="";}
+   else state.eventCooldown=Math.max(0,state.eventCooldown-offlineElapsed);
    for(let t=0;t<offlineElapsed;t++){
      const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;
      for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*chainRate(i);
@@ -274,7 +276,7 @@ function buyResearch(id){
  const r=researchOffers.find(x=>x.id===id);if(!r||state.research.includes(id))return;
  const available=r.resource===0?money:owned[r.resource-1];if(available<r.cost)return;
  if(r.resource===0){money-=r.cost;state.totalSpent+=r.cost;}else owned[r.resource-1]-=r.cost;
- state.research.push(id);state.totalPurchases++;render();save();
+ state.research.push(id);state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 function renderMilestones(){
  const items=[];
