@@ -123,7 +123,7 @@ try{
  if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7)state={...freshState(),...saved};
 }catch(e){}
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
-const fmt=n=>n>=1000000?(n/1000000).toFixed(2)+"M":n>=1000?(n/1000).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
+const fmt=n=>n>=1e12?(n/1e12).toFixed(2)+"T":n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(2)+"K":n.toFixed(n<100?1:0).replace(/\.0$/,"");
 const moneyFmt=n=>"€"+fmt(n);
 const costFor=i=>10*Math.pow(1.15,owned[i]);
 function maxBuyFor(i){
@@ -232,9 +232,9 @@ function renderStats(){
  document.getElementById("statistics").innerHTML=stats.map(s=>'<div class="feature-card"><div class="feature-title">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div></div>').join("");
 }
 function renderPrestige(){
- const gain=Math.floor(Math.sqrt(state.runEarned/100000));
+ const gain=Math.floor(Math.sqrt(state.runEarned/1000000000));
  document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
- document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,100000-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
+ document.getElementById("prestigeStatus").textContent=gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1000000000-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
  const b=document.getElementById("prestigeButton");b.disabled=gain<1;b.textContent=gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
 }
 document.getElementById("prestigeButton").addEventListener("click",prestige);
@@ -245,7 +245,7 @@ document.getElementById("resetProgress").addEventListener("click",()=>{
  location.reload();
 });
 function prestige(){
- const gain=Math.floor(Math.sqrt(state.runEarned/100000));if(gain<1)return;
+ const gain=Math.floor(Math.sqrt(state.runEarned/1000000000));if(gain<1)return;
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
  state.prestigePoints+=gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
