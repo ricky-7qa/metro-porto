@@ -327,13 +327,13 @@ function renderDailyMissions(){
  ];
  document.getElementById("dailyMissions").innerHTML=missions.map(m=>{
   const done=m.progress>=1,claimed=state.dailyClaims.includes(m.id);
-  return '<div class="mission-row '+(done?'done':'')+'"><div class="mission-copy"><div class="mission-name">'+m.name+'</div><div class="mission-desc">'+m.desc+' · '+Math.floor(m.progress*100)+'%</div><div class="progress-track"><div class="progress-fill" style="width:'+(m.progress*100)+'%"></div></div></div><button class="small-action" data-claim="'+m.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'CLAIMED':'CLAIM · '+moneyFmt(m.reward))+'</button></div>';
+  return '<div class="mission-row '+(done?'done':'')+'"><div class="mission-copy"><div class="mission-name">'+m.name+'</div><div class="mission-desc">'+m.desc+' · '+Math.floor(m.progress*100)+'%</div><div class="progress-track"><div class="progress-fill" style="width:'+(m.progress*100)+'%"></div></div></div><button class="small-action" data-claim="'+m.id+'" '+(!done||claimed||state.activeChallenge?'disabled':'')+'>'+(claimed?'CLAIMED':'CLAIM · '+moneyFmt(m.reward))+'</button></div>';
  }).join("");
  document.querySelectorAll("[data-claim]").forEach(b=>b.addEventListener("click",()=>claimMission(b.dataset.claim)));
 }
 function claimMission(id){
  const rewards={earn:250,buy:500,green:750};
- if(!rewards[id]||state.dailyClaims.includes(id))return;
+ if(!rewards[id]||state.activeChallenge||state.dailyClaims.includes(id))return;
  const valid=id==="earn"?state.dailyEarned>=500:id==="buy"?state.dailyPurchases>=10:owned[1]>=1;
  if(!valid)return;
  state.dailyClaims.push(id);money+=rewards[id];state.totalEarned+=rewards[id];state.runEarned+=rewards[id];render();save();
@@ -341,12 +341,12 @@ function claimMission(id){
 function renderResearch(){
  document.getElementById("researchTree").innerHTML=researchOffers.map(r=>{
   const bought=state.research.includes(r.id),available=r.resource===0?money:owned[r.resource-1],costLabel=r.resource===0?moneyFmt(r.cost):fmt(r.cost)+" "+levels[r.resource-1].name;
-  return '<div class="feature-card"><div class="feature-title">'+r.name+'</div><div class="feature-desc">'+r.desc+'</div><button class="feature-button" data-research="'+r.id+'" '+(bought||available<r.cost?'disabled':'')+'>'+(bought?'RESEARCHED':'RESEARCH · '+costLabel)+'</button></div>';
+  return '<div class="feature-card"><div class="feature-title">'+r.name+'</div><div class="feature-desc">'+r.desc+'</div><button class="feature-button" data-research="'+r.id+'" '+(bought||available<r.cost||state.activeChallenge?'disabled':'')+'>'+(bought?'RESEARCHED':'RESEARCH · '+costLabel)+'</button></div>';
  }).join("");
  document.querySelectorAll("[data-research]").forEach(b=>b.addEventListener("click",()=>buyResearch(b.dataset.research)));
 }
 function buyResearch(id){
- const r=researchOffers.find(x=>x.id===id);if(!r||state.research.includes(id))return;
+ const r=researchOffers.find(x=>x.id===id);if(!r||state.activeChallenge||state.research.includes(id))return;
  const available=r.resource===0?money:owned[r.resource-1];if(available<r.cost)return;
  if(r.resource===0){money-=r.cost;state.totalSpent+=r.cost;}else owned[r.resource-1]-=r.cost;
  state.research.push(id);state.totalPurchases++;state.dailyPurchases++;render();save();
@@ -425,14 +425,14 @@ function buyUpgrade(i){
 }
 function renderMultipliers(){
  document.getElementById("multipliers").innerHTML=multiplierOffers.map((m,i)=>{
- const bought=state.boughtMultipliers.includes(i);
- return '<div class="feature-card"><div class="feature-title">'+m.name+'</div><div class="feature-desc">'+m.desc+'</div><button class="feature-button" data-mult="'+i+'" '+(bought||money<m.cost?'disabled':'')+'>'+(bought?'PURCHASED':'BUY · '+moneyFmt(m.cost))+'</button></div>';
+ const bought=state.boughtMultipliers.includes(i),cost=m.cost*(challengeActive("bulk_merger")?1.5:1);
+ return '<div class="feature-card"><div class="feature-title">'+m.name+'</div><div class="feature-desc">'+m.desc+'</div><button class="feature-button" data-mult="'+i+'" '+(bought||money<cost?'disabled':'')+'>'+(bought?'PURCHASED':'BUY · '+moneyFmt(cost))+'</button></div>';
  }).join("");
  document.querySelectorAll("[data-mult]").forEach(b=>b.addEventListener("click",()=>buyMultiplier(Number(b.dataset.mult))));
 }
 function buyMultiplier(i){
- const m=multiplierOffers[i];if(state.boughtMultipliers.includes(i)||money<m.cost)return;
- money-=m.cost;state.totalSpent+=m.cost;state.totalPurchases++;state.dailyPurchases++;state.boughtMultipliers.push(i);render();save();
+ const m=multiplierOffers[i],cost=m.cost*(challengeActive("bulk_merger")?1.5:1);if(state.boughtMultipliers.includes(i)||money<cost)return;
+ money-=cost;state.totalSpent+=cost;state.totalPurchases++;state.dailyPurchases++;state.boughtMultipliers.push(i);render();save();
 }
 function checkAchievements(){
  let changed=false;
@@ -460,12 +460,12 @@ function renderPrestigeShop(){
  const root=document.getElementById("prestigeShop");
  root.innerHTML=prestigeShopOffers.map((o,i)=>{
   const level=state.prestigeShopLevels[i]||0,cost=o.baseCost+level*o.costStep,maxed=level>=o.max;
-  return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+'</div></div><button class="small-action" data-prestige-shop="'+i+'" '+(maxed||state.prestigePoints<cost?'disabled':'')+'>'+(maxed?'MAX LEVEL':'BUY · '+cost+' PP')+'</button></div>';
+  return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+'</div></div><button class="small-action" data-prestige-shop="'+i+'" '+(maxed||state.prestigePoints<cost||state.activeChallenge?'disabled':'')+'>'+(maxed?'MAX LEVEL':'BUY · '+cost+' PP')+'</button></div>';
  }).join("");
  root.querySelectorAll("[data-prestige-shop]").forEach(b=>b.addEventListener("click",()=>buyPrestigeShop(Number(b.dataset.prestigeShop))));
 }
 function buyPrestigeShop(i){
- const o=prestigeShopOffers[i];if(!o)return;
+ const o=prestigeShopOffers[i];if(!o||state.activeChallenge)return;
  const level=state.prestigeShopLevels[i]||0,cost=o.baseCost+level*o.costStep;
  if(level>=o.max||state.prestigePoints<cost)return;
  state.prestigePoints-=cost;state.prestigeShopLevels[i]=level+1;render();save();
@@ -475,12 +475,12 @@ function renderFusionLab(){
  if(!state.fusionUnlocked){root.innerHTML='<div class="feature-card"><div class="feature-title">LOCKED</div><div class="feature-desc">Reach 1 Purple to discover the Fusion Lab. Your unlock will be permanent.</div></div>';return;}
  root.innerHTML=fusionOffers.map((o,i)=>{
   const level=state.fusionLevels[i]||0,cost=o.baseCost*Math.pow(2,level),maxed=level>=o.max;
-  return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+' Next cost: '+fmt(cost)+' Purple</div></div><button class="small-action" data-fusion="'+i+'" '+(maxed||owned[6]<cost?'disabled':'')+' >'+(maxed?'MAX LEVEL':'RESEARCH')+'</button></div>';
+  return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+' Next cost: '+fmt(cost)+' Purple</div></div><button class="small-action" data-fusion="'+i+'" '+(maxed||owned[6]<cost||state.activeChallenge?'disabled':'')+' >'+(maxed?'MAX LEVEL':'RESEARCH')+'</button></div>';
  }).join("");
  root.querySelectorAll("[data-fusion]").forEach(b=>b.addEventListener("click",()=>buyFusionUpgrade(Number(b.dataset.fusion))));
 }
 function buyFusionUpgrade(i){
- const o=fusionOffers[i];if(!o||!state.fusionUnlocked)return;
+ const o=fusionOffers[i];if(!o||!state.fusionUnlocked||state.activeChallenge)return;
  const level=state.fusionLevels[i]||0,cost=o.baseCost*Math.pow(2,level);
  if(level>=o.max||owned[6]<cost)return;
  owned[6]-=cost;state.fusionLevels[i]=level+1;state.totalPurchases++;state.dailyPurchases++;render();save();
