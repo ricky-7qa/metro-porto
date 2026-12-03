@@ -202,7 +202,7 @@ try{
 if(!Array.isArray(state.prestigeShopLevels)||state.prestigeShopLevels.length!==3)state.prestigeShopLevels=[0,0,0];
 if(!Number.isFinite(state.totalPrestigePoints))state.totalPrestigePoints=state.prestigePoints||0;
 if(!Array.isArray(state.fusionLevels)||state.fusionLevels.length!==3)state.fusionLevels=[0,0,0];
-if(owned[6]>=1)state.fusionUnlocked=true;
+if(!state.activeChallenge&&owned[6]>=1)state.fusionUnlocked=true;
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 let offlineReward=0,offlineElapsed=0;
 const dailyKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -513,7 +513,7 @@ function prestige(){
  if(state.activeChallenge)state.activeChallenge="";state.prestigePoints+=gain;state.totalPrestigePoints=(state.totalPrestigePoints||0)+gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
 function tick(){
- if(owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;
+ if(!state.activeChallenge&&owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;
  if(state.dailyDate!==dailyKey()){state.dailyDate=dailyKey();state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
  if(state.activeEvent){state.eventSeconds--;if(state.eventSeconds<=0){state.activeEvent="";state.eventSeconds=0;}}
  else {state.eventCooldown--;if(state.eventCooldown<=0){state.activeEvent=Math.random()<0.5?"cash":"chain";state.eventSeconds=30;state.eventCooldown=180+Math.floor(Math.random()*181);}}
