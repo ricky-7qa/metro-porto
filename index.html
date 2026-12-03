@@ -250,7 +250,7 @@ money=state.money;owned=state.owned;upgradeLevels=state.upgradeLevels;
 const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tg","Utg","Dtg","Ttg","Qatg","Qitg","Sxtg","Sptg","Octg","Notg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"];
 const fmt=n=>{
  if(!Number.isFinite(n))return "∞";
- if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\\.0$/,"");
+ if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\.0$/,"");
  const group=Math.floor(Math.log10(Math.abs(n))/3);
  if(group<suffixes.length)return (n/Math.pow(1000,group)).toFixed(2)+suffixes[group];
  return n.toExponential(2);
