@@ -193,7 +193,7 @@ const prestigeShopOffers=[
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],fusionUnlocked:false,fusionLevels:[0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],fusionUnlocked:false,fusionLevels:[0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
@@ -206,7 +206,7 @@ if(!state.activeChallenge&&state.owned[6]>=1)state.fusionUnlocked=true;
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 let offlineReward=0,offlineElapsed=0;
 const dailyKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-if(state.dailyDate!==dailyKey()){state.dailyDate=dailyKey();state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
+
 const researchOffers=[
  {id:"cashflow",name:"Cashflow Theory",desc:"+25% cash production.",cost:50000,resource:0,cashFactor:1.25,chainFactor:1},
  {id:"chain",name:"Chain Reaction",desc:"+20% color-chain production.",cost:25,resource:1,cashFactor:1,chainFactor:1.2},
@@ -218,6 +218,34 @@ const challengeOffers=[
  {id:"chain_builder",name:"Chain Builder",desc:"Gain 10 Purple during this challenge. Color-chain production is reduced by 50%.",goal:10,reward:3,unit:"purple"},
  {id:"bulk_merger",name:"Bulk Merger",desc:"Make 250 purchases during this challenge. All purchase and upgrade costs are increased by 50%.",goal:250,reward:2,unit:"purchases"}
 ];
+
+function sanitizeLoadedState(){
+ const num=(v,d=0)=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):d;
+ const arr=(v,n,max=1000000000)=>Array.from({length:n},(_,i)=>Math.min(max,num(Array.isArray(v)?v[i]:0)));
+ state.money=num(state.money,10);state.owned=arr(state.owned,7);state.upgradeLevels=arr(state.upgradeLevels,7,1000000).map(Math.floor);
+ state.prestigePoints=num(state.prestigePoints);state.totalPrestigePoints=num(state.totalPrestigePoints,state.prestigePoints);
+ state.prestigeShopLevels=arr(state.prestigeShopLevels,3,10).map(Math.floor);state.fusionLevels=arr(state.fusionLevels,3,10).map(Math.floor);state.fusionUnlocked=!!state.fusionUnlocked;
+ state.boughtMultipliers=Array.isArray(state.boughtMultipliers)?Array.from(new Set(state.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length))):[];
+ state.achievements=Array.isArray(state.achievements)?Array.from(new Set(state.achievements.filter(v=>achievements.some(a=>a.id===v)))):[];
+ state.research=Array.isArray(state.research)?Array.from(new Set(state.research.filter(v=>researchOffers.some(a=>a.id===v)))):[];
+ state.milestones=Array.isArray(state.milestones)?Array.from(new Set(state.milestones.filter(v=>typeof v==="string"&&/^[0-6]-(10|100|1000)$/.test(v)))):[];
+ state.completedChallenges=Array.isArray(state.completedChallenges)?Array.from(new Set(state.completedChallenges.filter(v=>challengeOffers.some(a=>a.id===v)))):[];
+ state.dailyClaims=Array.isArray(state.dailyClaims)?Array.from(new Set(state.dailyClaims.filter(v=>["earn","buy","green"].includes(v)))):[];
+ state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
+ state.runEarned=num(state.runEarned);state.totalEarned=num(state.totalEarned);state.totalSpent=num(state.totalSpent);state.totalPurchases=num(state.totalPurchases);
+ state.playSeconds=num(state.playSeconds);state.peakRate=num(state.peakRate);state.offlineSeconds=num(state.offlineSeconds);state.lastSaveAt=num(state.lastSaveAt);
+ state.challengeCashEarned=num(state.challengeCashEarned);state.challengePurpleEarned=num(state.challengePurpleEarned);
+ state.challengeStartEarned=num(state.challengeStartEarned);state.challengeStartPurchases=num(state.challengeStartPurchases);state.challengeStartPurple=num(state.challengeStartPurple);
+ state.activeEvent=["cash","chain"].includes(state.activeEvent)?state.activeEvent:"";state.eventSeconds=Math.min(30,Math.floor(num(state.eventSeconds)));state.eventCooldown=Math.min(3600,Math.floor(num(state.eventCooldown,180)));
+ state.history=Array.isArray(state.history)?state.history.filter(v=>v&&Number.isFinite(Number(v.rate))&&Number(v.rate)>=0).slice(-24).map(v=>({rate:Number(v.rate),time:num(v.time)})):[];
+ const saved=state.challengeSavedRun;
+ if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7&&Array.isArray(saved.upgradeLevels)&&saved.upgradeLevels.length===7){
+  state.challengeSavedRun={money:num(saved.money,10),owned:arr(saved.owned,7),upgradeLevels:arr(saved.upgradeLevels,7,1000000).map(Math.floor),boughtMultipliers:Array.isArray(saved.boughtMultipliers)?saved.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length):[],runEarned:num(saved.runEarned),activeEvent:["cash","chain"].includes(saved.activeEvent)?saved.activeEvent:"",eventSeconds:Math.min(30,Math.floor(num(saved.eventSeconds))),eventCooldown:Math.min(3600,Math.floor(num(saved.eventCooldown,180)))};
+ }else state.challengeSavedRun=null;
+ if(!challengeOffers.some(a=>a.id===state.activeChallenge)||!state.challengeSavedRun){state.activeChallenge="";state.challengeSavedRun=null;}
+}
+sanitizeLoadedState();
+
 const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tg","Utg","Dtg","Ttg","Qatg","Qitg","Sxtg","Sptg","Octg","Notg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"];
 const fmt=n=>{
  if(!Number.isFinite(n))return "∞";
@@ -259,21 +287,29 @@ const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>
 const milestoneBonus=()=>1+state.milestones.length*0.005;
 const eventCash=()=>state.activeEvent==="cash"?2:1;
 const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
-const chainRate=i=>productionMultiplier(i)*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
+const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.03,state.fusionLevels[0]||0);
+const chainRate=i=>productionMultiplier(i)*globalChainMultiplier()*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
+
+function ensureDailyDate(){
+ const today=dailyKey();if(state.dailyDate!==today){state.dailyDate=today;state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
+}
+function advanceEventClock(){
+ if(state.activeEvent){state.eventSeconds--;if(state.eventSeconds<=0){state.activeEvent="";state.eventSeconds=0;}}
+ else{state.eventCooldown--;if(state.eventCooldown<=0){state.activeEvent=Math.random()<0.5?"cash":"chain";state.eventSeconds=30;state.eventCooldown=180+Math.floor(Math.random()*181);}}
+}
+function advanceOneSecond(countPlay){
+ ensureDailyDate();advanceEventClock();
+ const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;
+ if(state.activeChallenge)state.challengeCashEarned=(state.challengeCashEarned||0)+cash;
+ if(countPlay)state.playSeconds++;
+ const before=owned.slice();for(let i=1;i<levels.length;i++)owned[i-1]+=before[i]*chainRate(i);
+ checkChallenge();if(!state.activeChallenge&&owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;
+}
 function applyOfflineProgress(){
- const now=Date.now(),last=Number(state.lastSaveAt||now);
- offlineElapsed=Math.max(0,Math.min(28800+(state.prestigeShopLevels[2]||0)*7200,Math.floor((now-last)/1000)));
- if(offlineElapsed>0){
-   if(state.activeEvent){state.eventSeconds=Math.max(0,state.eventSeconds-offlineElapsed);if(state.eventSeconds===0)state.activeEvent="";}
-   else state.eventCooldown=Math.max(0,state.eventCooldown-offlineElapsed);
-   for(let t=0;t<offlineElapsed;t++){
-     const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;
-     for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*chainRate(i);
-   }
-   offlineReward=money-state.money;
-   state.offlineSeconds=(state.offlineSeconds||0)+offlineElapsed;
- }
- state.lastSaveAt=now;
+ const now=Date.now(),last=Number(state.lastSaveAt||now),cap=28800+(state.prestigeShopLevels[2]||0)*7200;
+ offlineElapsed=Math.max(0,Math.min(cap,Math.floor((now-last)/1000)));
+ if(offlineElapsed>0){let cashEarned=0;for(let t=0;t<offlineElapsed;t++){const wasChallenge=!!state.activeChallenge,before=money;advanceOneSecond(false);if(!wasChallenge)cashEarned+=Math.max(0,money-before);}offlineReward=cashEarned;state.offlineSeconds=(state.offlineSeconds||0)+offlineElapsed;checkAchievements();checkMilestones();}
+ ensureDailyDate();state.lastSaveAt=now;
 }
 function checkMilestones(){
  let changed=false;
@@ -335,10 +371,10 @@ function renderEvent(){
  b.textContent=(state.activeEvent==="cash"?"CASH RUSH: 2× cash production": "CHAIN SURGE: 2× color-chain production")+" · "+state.eventSeconds+"s remaining";
 }
 function showOfflineReward(){
- if(offlineReward<=0)return;
+ if(offlineElapsed<=0)return;
  const overlay=document.getElementById("offlineOverlay");
  document.getElementById("offlineAmount").textContent=moneyFmt(offlineReward);
- document.getElementById("offlineTime").textContent="You were away for "+Math.floor(offlineElapsed/3600)+"h "+Math.floor(offlineElapsed%3600/60)+"m. Offline production is capped at 8 hours.";
+ document.getElementById("offlineTime").textContent="Offline progress simulated: "+Math.floor(offlineElapsed/3600)+"h "+Math.floor(offlineElapsed%3600/60)+"m. Current cap: "+(8+(state.prestigeShopLevels[2]||0)*2)+" hours.";
  overlay.style.display="flex";
 }
 function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
@@ -365,14 +401,14 @@ function buy(i){
  const cost=costFor(i);
  if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- owned[i]++;state.totalPurchases++;state.dailyPurchases++;render();save();
+ owned[i]++;if(i===6&&challengeActive("chain_builder"))state.challengePurpleEarned=(state.challengePurpleEarned||0)+1;state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 function buyMax(i){
  const {count,total}=maxBuyFor(i);
  if(count<1)return;
  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
  else owned[i-1]=Math.max(0,owned[i-1]-total);
- owned[i]+=count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
+ owned[i]+=count;if(i===6&&challengeActive("chain_builder"))state.challengePurpleEarned=(state.challengePurpleEarned||0)+count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
 }
 function buyUpgradeMax(i){
  const {count,total}=maxUpgradeFor(i);
@@ -449,10 +485,11 @@ function buyFusionUpgrade(i){
  if(level>=o.max||owned[6]<cost)return;
  owned[6]-=cost;state.fusionLevels[i]=level+1;state.totalPurchases++;state.dailyPurchases++;render();save();
 }
+
 function challengeProgress(ch){
- if(ch.unit==="cash")return Math.max(0,state.runEarned-(state.challengeStartEarned||0));
+ if(ch.unit==="cash")return Math.max(0,state.challengeCashEarned||0);
  if(ch.unit==="purchases")return Math.max(0,state.totalPurchases-(state.challengeStartPurchases||0));
- if(ch.unit==="purple")return Math.max(0,owned[6]-(state.challengeStartPurple||0));
+ if(ch.unit==="purple")return Math.max(0,state.challengePurpleEarned||0);
  return 0;
 }
 function renderChallengeBoard(){
@@ -480,7 +517,7 @@ function startChallenge(id){
  state.challengeSavedRun={money,owned:[...owned],upgradeLevels:[...upgradeLevels],boughtMultipliers:[...state.boughtMultipliers],runEarned:state.runEarned,activeEvent:state.activeEvent,eventSeconds:state.eventSeconds,eventCooldown:state.eventCooldown};
  money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];
  state.boughtMultipliers=[];state.runEarned=0;
- state.activeChallenge=id;state.challengeStartEarned=0;state.challengeStartPurchases=state.totalPurchases;state.challengeStartPurple=0;
+ state.activeChallenge=id;state.challengeStartEarned=0;state.challengeStartPurchases=state.totalPurchases;state.challengeStartPurple=0;state.challengeCashEarned=0;state.challengePurpleEarned=0;
  state.activeEvent="";state.eventSeconds=0;state.eventCooldown=180;
  render();save();
 }
@@ -512,21 +549,20 @@ function prestige(){
  if(!confirm("Prestige will reset your money, colors, upgrades and bought multipliers for "+gain+" permanent Prestige Point(s). Continue?"))return;
  if(state.activeChallenge)state.activeChallenge="";state.prestigePoints+=gain;state.totalPrestigePoints=(state.totalPrestigePoints||0)+gain;state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];render();save();
 }
+
 function tick(){
- if(!state.activeChallenge&&owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;
- if(state.dailyDate!==dailyKey()){state.dailyDate=dailyKey();state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
- if(state.activeEvent){state.eventSeconds--;if(state.eventSeconds<=0){state.activeEvent="";state.eventSeconds=0;}}
- else {state.eventCooldown--;if(state.eventCooldown<=0){state.activeEvent=Math.random()<0.5?"cash":"chain";state.eventSeconds=30;state.eventCooldown=180+Math.floor(Math.random()*181);}}
- const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;state.playSeconds++;
- checkChallenge();
- for(let i=1;i<levels.length;i++)owned[i-1]+=owned[i]*chainRate(i);
+ advanceOneSecond(true);
  if(state.playSeconds%10===0){state.history=state.history||[];state.history.push({rate:currentRate(),time:Date.now()});if(state.history.length>24)state.history.shift();}
  state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();
 }
 document.getElementById("offlineClose").addEventListener("click",()=>{document.getElementById("offlineOverlay").style.display="none";});
 applyOfflineProgress();
 checkMilestones();
-render();save();showOfflineReward();setInterval(tick,1000);
+render();save();showOfflineReward();
+let lastTickAt=Date.now();
+function catchUpActiveTime(){const now=Date.now();let elapsed=Math.floor((now-lastTickAt)/1000);if(elapsed<1)return;const cap=28800+(state.prestigeShopLevels[2]||0)*7200;elapsed=Math.min(elapsed,cap);lastTickAt=now;for(let i=0;i<elapsed;i++)advanceOneSecond(true);state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();}
+setInterval(catchUpActiveTime,250);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)catchUpActiveTime();});
 </script>
 </body>
 </html>
