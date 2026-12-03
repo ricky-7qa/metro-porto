@@ -205,7 +205,7 @@ if(!Array.isArray(state.fusionLevels)||state.fusionLevels.length!==3)state.fusio
 if(!state.activeChallenge&&state.owned[6]>=1)state.fusionUnlocked=true;
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 let offlineReward=0,offlineElapsed=0;
-const dailyKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dailyKey=(at=Date.now())=>{const d=new Date(at);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
 const researchOffers=[
  {id:"cashflow",name:"Cashflow Theory",desc:"+25% cash production.",cost:50000,resource:0,cashFactor:1.25,chainFactor:1},
@@ -221,7 +221,7 @@ const challengeOffers=[
 
 function sanitizeLoadedState(){
  const num=(v,d=0)=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):d;
- const arr=(v,n,max=1000000000)=>Array.from({length:n},(_,i)=>Math.min(max,num(Array.isArray(v)?v[i]:0)));
+ const arr=(v,n,max=Number.MAX_VALUE)=>Array.from({length:n},(_,i)=>Math.min(max,num(Array.isArray(v)?v[i]:0)));
  state.money=num(state.money,10);state.owned=arr(state.owned,7);state.upgradeLevels=arr(state.upgradeLevels,7,1000000).map(Math.floor);
  state.prestigePoints=num(state.prestigePoints);state.totalPrestigePoints=num(state.totalPrestigePoints,state.prestigePoints);
  state.prestigeShopLevels=arr(state.prestigeShopLevels,3,10).map(Math.floor);state.fusionLevels=arr(state.fusionLevels,3,10).map(Math.floor);state.fusionUnlocked=!!state.fusionUnlocked;
@@ -242,7 +242,7 @@ function sanitizeLoadedState(){
  if(saved&&Array.isArray(saved.owned)&&saved.owned.length===7&&Array.isArray(saved.upgradeLevels)&&saved.upgradeLevels.length===7){
   state.challengeSavedRun={money:num(saved.money,10),owned:arr(saved.owned,7),upgradeLevels:arr(saved.upgradeLevels,7,1000000).map(Math.floor),boughtMultipliers:Array.isArray(saved.boughtMultipliers)?saved.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length):[],runEarned:num(saved.runEarned),activeEvent:["cash","chain"].includes(saved.activeEvent)?saved.activeEvent:"",eventSeconds:Math.min(30,Math.floor(num(saved.eventSeconds))),eventCooldown:Math.min(3600,Math.floor(num(saved.eventCooldown,180)))};
  }else state.challengeSavedRun=null;
- if(!challengeOffers.some(a=>a.id===state.activeChallenge)||!state.challengeSavedRun){state.activeChallenge="";state.challengeSavedRun=null;}
+ if(!challengeOffers.some(a=>a.id===state.activeChallenge)||!state.challengeSavedRun){if(state.challengeSavedRun)restoreChallengeRun();state.activeChallenge="";state.challengeSavedRun=null;}
 }
 sanitizeLoadedState();
 
@@ -290,15 +290,15 @@ const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*resear
 const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.03,state.fusionLevels[0]||0);
 const chainRate=i=>productionMultiplier(i)*globalChainMultiplier()*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
 
-function ensureDailyDate(){
- const today=dailyKey();if(state.dailyDate!==today){state.dailyDate=today;state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
+function ensureDailyDate(at=Date.now()){
+ const today=dailyKey(at);if(state.dailyDate!==today){state.dailyDate=today;state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
 }
 function advanceEventClock(){
  if(state.activeEvent){state.eventSeconds--;if(state.eventSeconds<=0){state.activeEvent="";state.eventSeconds=0;}}
  else{state.eventCooldown--;if(state.eventCooldown<=0){state.activeEvent=Math.random()<0.5?"cash":"chain";state.eventSeconds=30;state.eventCooldown=180+Math.floor(Math.random()*181);}}
 }
-function advanceOneSecond(countPlay){
- ensureDailyDate();advanceEventClock();
+function advanceOneSecond(countPlay,at=Date.now()){
+ ensureDailyDate(at);advanceEventClock();
  const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;
  if(state.activeChallenge)state.challengeCashEarned=(state.challengeCashEarned||0)+cash;
  if(countPlay)state.playSeconds++;
@@ -308,8 +308,8 @@ function advanceOneSecond(countPlay){
 function applyOfflineProgress(){
  const now=Date.now(),last=Number(state.lastSaveAt||now),cap=28800+(state.prestigeShopLevels[2]||0)*7200;
  offlineElapsed=Math.max(0,Math.min(cap,Math.floor((now-last)/1000)));
- if(offlineElapsed>0){let cashEarned=0;for(let t=0;t<offlineElapsed;t++){const wasChallenge=!!state.activeChallenge,before=money;advanceOneSecond(false);if(!wasChallenge)cashEarned+=Math.max(0,money-before);}offlineReward=cashEarned;state.offlineSeconds=(state.offlineSeconds||0)+offlineElapsed;checkAchievements();checkMilestones();}
- ensureDailyDate();state.lastSaveAt=now;
+ if(offlineElapsed>0){let cashEarned=0;for(let t=0;t<offlineElapsed;t++){const wasChallenge=!!state.activeChallenge,before=money;advanceOneSecond(false,last+(t+1)*1000);if(!wasChallenge)cashEarned+=Math.max(0,money-before);}offlineReward=cashEarned;state.offlineSeconds=(state.offlineSeconds||0)+offlineElapsed;checkAchievements();checkMilestones();}
+ ensureDailyDate(now);state.lastSaveAt=now;
 }
 function checkMilestones(){
  let changed=false;
@@ -560,7 +560,7 @@ applyOfflineProgress();
 checkMilestones();
 render();save();showOfflineReward();
 let lastTickAt=Date.now();
-function catchUpActiveTime(){const now=Date.now();let elapsed=Math.floor((now-lastTickAt)/1000);if(elapsed<1)return;const cap=28800+(state.prestigeShopLevels[2]||0)*7200;elapsed=Math.min(elapsed,cap);lastTickAt=now;for(let i=0;i<elapsed;i++)advanceOneSecond(true);state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();}
+function catchUpActiveTime(){const now=Date.now();let elapsed=Math.floor((now-lastTickAt)/1000);if(elapsed<1)return;const cap=28800+(state.prestigeShopLevels[2]||0)*7200;elapsed=Math.min(elapsed,cap);lastTickAt=now;for(let i=0;i<elapsed;i++){advanceOneSecond(true);if(state.playSeconds%10===0){state.history=state.history||[];state.history.push({rate:currentRate(),time:Date.now()});if(state.history.length>24)state.history.shift();}}state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();}
 setInterval(catchUpActiveTime,250);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)catchUpActiveTime();});
 </script>
