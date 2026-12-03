@@ -234,7 +234,7 @@ function sanitizeLoadedState(){
  state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
  state.runEarned=num(state.runEarned);state.totalEarned=num(state.totalEarned);state.totalSpent=num(state.totalSpent);state.totalPurchases=num(state.totalPurchases);
  state.playSeconds=num(state.playSeconds);state.peakRate=num(state.peakRate);state.offlineSeconds=num(state.offlineSeconds);state.lastSaveAt=num(state.lastSaveAt);
- state.challengeCashEarned=num(state.challengeCashEarned);state.challengePurpleEarned=num(state.challengePurpleEarned);
+ state.challengeCashEarned=num(state.challengeCashEarned,state.activeChallenge?Math.max(0,state.runEarned-num(state.challengeStartEarned)):0);state.challengePurpleEarned=num(state.challengePurpleEarned,state.activeChallenge?Math.max(0,state.owned[6]-num(state.challengeStartPurple)):0);
  state.challengeStartEarned=num(state.challengeStartEarned);state.challengeStartPurchases=num(state.challengeStartPurchases);state.challengeStartPurple=num(state.challengeStartPurple);
  state.activeEvent=["cash","chain"].includes(state.activeEvent)?state.activeEvent:"";state.eventSeconds=Math.min(30,Math.floor(num(state.eventSeconds)));state.eventCooldown=Math.min(3600,Math.floor(num(state.eventCooldown,180)));
  state.history=Array.isArray(state.history)?state.history.filter(v=>v&&Number.isFinite(Number(v.rate))&&Number(v.rate)>=0).slice(-24).map(v=>({rate:Number(v.rate),time:num(v.time)})):[];
@@ -561,7 +561,7 @@ applyOfflineProgress();
 checkMilestones();
 render();save();showOfflineReward();
 let lastTickAt=Date.now();
-function catchUpActiveTime(){const now=Date.now();let elapsed=Math.floor((now-lastTickAt)/1000);if(elapsed<1)return;const cap=28800+(state.prestigeShopLevels[2]||0)*7200;elapsed=Math.min(elapsed,cap);lastTickAt=now;for(let i=0;i<elapsed;i++){advanceOneSecond(true);if(state.playSeconds%10===0){state.history=state.history||[];state.history.push({rate:currentRate(),time:Date.now()});if(state.history.length>24)state.history.shift();}}state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();}
+function catchUpActiveTime(){const now=Date.now();let elapsed=Math.floor((now-lastTickAt)/1000);if(elapsed<1)return;const cap=28800+(state.prestigeShopLevels[2]||0)*7200;elapsed=Math.min(elapsed,cap);const from=lastTickAt;lastTickAt=now;for(let i=0;i<elapsed;i++){advanceOneSecond(true,from+(i+1)*1000);if(state.playSeconds%10===0){state.history=state.history||[];state.history.push({rate:currentRate(),time:from+(i+1)*1000});if(state.history.length>24)state.history.shift();}}state.peakRate=Math.max(state.peakRate,currentRate());checkAchievements();checkMilestones();render();save();}
 setInterval(catchUpActiveTime,250);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)catchUpActiveTime();});
 </script>
