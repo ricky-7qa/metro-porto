@@ -245,6 +245,7 @@ function sanitizeLoadedState(){
  if(!challengeOffers.some(a=>a.id===state.activeChallenge)||!state.challengeSavedRun){if(state.challengeSavedRun)restoreChallengeRun();state.activeChallenge="";state.challengeSavedRun=null;}
 }
 sanitizeLoadedState();
+money=state.money;owned=state.owned;upgradeLevels=state.upgradeLevels;
 
 const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tg","Utg","Dtg","Ttg","Qatg","Qitg","Sxtg","Sptg","Octg","Notg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"];
 const fmt=n=>{
