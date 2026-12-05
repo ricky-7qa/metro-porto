@@ -130,7 +130,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
   </section>
   <section class="panel-section">
     <h2 class="section-title">MILESTONES</h2>
-    <div class="panel-grid" id="milestones"></div>
+    <div id="milestones"></div>
   </section>
   <section class="panel-section">
     <h2 class="section-title">PRODUCTION DASHBOARD</h2>
@@ -266,7 +266,7 @@ function sanitizeLoadedState(){
  state.boughtMultipliers=Array.isArray(state.boughtMultipliers)?Array.from(new Set(state.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length))):[];
  state.achievements=Array.isArray(state.achievements)?Array.from(new Set(state.achievements.filter(v=>achievements.some(a=>a.id===v)))):[];
  state.research=Array.isArray(state.research)?Array.from(new Set(state.research.filter(v=>researchOffers.some(a=>a.id===v)))):[];
- state.milestones=Array.isArray(state.milestones)?Array.from(new Set(state.milestones.filter(v=>typeof v==="string"&&/^[0-6]-\\d+$/.test(v)&&milestoneTargets.includes(Number(v.split("-")[1]))))):[];
+ state.milestones=Array.isArray(state.milestones)?Array.from(new Set(state.milestones.filter(v=>typeof v==="string"&&/^[0-6]-\d+$/.test(v)&&milestoneTargets.includes(Number(v.split("-")[1]))))):[];
  state.completedChallenges=Array.isArray(state.completedChallenges)?Array.from(new Set(state.completedChallenges.filter(v=>challengeOffers.some(a=>a.id===v)))):[];
  state.dailyClaims=Array.isArray(state.dailyClaims)?Array.from(new Set(state.dailyClaims.filter(v=>["earn","buy","green"].includes(v)))):[];
  state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
