@@ -283,7 +283,7 @@ function sanitizeLoadedState(){
  const arr=(v,n,max=Number.MAX_VALUE)=>Array.from({length:n},(_,i)=>Math.min(max,num(Array.isArray(v)?v[i]:0)));
  state.money=num(state.money,10);state.owned=arr(state.owned,7);state.upgradeLevels=arr(state.upgradeLevels,7,1000000).map(Math.floor);
  state.prestigePoints=num(state.prestigePoints);state.totalPrestigePoints=num(state.totalPrestigePoints,state.prestigePoints);
- state.prestigeShopLevels=arr(state.prestigeShopLevels,3,10).map(Math.floor);state.fusionLevels=arr(state.fusionLevels,7,10).map(Math.floor);state.fusionUnlocked=!!state.fusionUnlocked;state.singularityUnlocked=!!state.singularityUnlocked||(!state.activeChallenge&&state.owned[6]>=100);
+ state.prestigeShopLevels=arr(state.prestigeShopLevels,3,10).map(Math.floor);state.fusionLevels=arr(state.fusionLevels,8,10).map(Math.floor);state.fusionUnlocked=!!state.fusionUnlocked;state.singularityUnlocked=!!state.singularityUnlocked||(!state.activeChallenge&&state.owned[6]>=100);
  state.boughtMultipliers=Array.isArray(state.boughtMultipliers)?Array.from(new Set(state.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length))):[];
  state.achievements=Array.isArray(state.achievements)?Array.from(new Set(state.achievements.filter(v=>achievements.some(a=>a.id===v)))):[];
  state.research=Array.isArray(state.research)?Array.from(new Set(state.research.filter(v=>researchOffers.some(a=>a.id===v)))):[];
@@ -474,7 +474,7 @@ function showOfflineReward(){
 function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
 function save(){syncState();state.lastSaveAt=Date.now();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
 function renderProductionRates(){
- const entries=[{name:"MONEY",value:currentRate(),money:true},...levels.map((level,i)=>({name:level.name.toUpperCase(),value:i<levels.length-1?owned[i+1]*chainRate(i+1):(i===6?purpleSynthesisRate():0)}))];
+ const entries=[{name:"MONEY",value:currentRate(),money:true},...levels.map((level,i)=>({name:i===6?"PURPLE SYNTHESIS":level.name.toUpperCase(),value:i<levels.length-1?owned[i+1]*chainRate(i+1):(i===6?purpleSynthesisRate():0)}))];
  document.getElementById("productionRates").innerHTML=entries.map(item=>'<div class="production-card"><div class="production-label">' + item.name + '</div><div class="production-value">' + (item.money?moneyFmt(item.value):fmt(item.value)) + '<small> / sec</small></div></div>').join("");
 }
 function render(){
