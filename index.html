@@ -22,7 +22,7 @@ header{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--li
 .stats-dialog{width:min(720px,100%);max-height:90vh;background:#171e2b;border:1px solid #46536b;border-radius:16px;padding:16px;box-shadow:0 20px 70px #000b;display:flex;flex-direction:column;gap:10px}
 .stats-dialog h2{margin:0;font-size:15px;letter-spacing:1px}
 .stats-help{margin:0;color:#aab5c7;font-size:12px}
-.stats-output{width:100%;min-height:260px;max-height:58vh;resize:vertical;background:#0d121c;color:#e5edf9;border:1px solid #39465d;border-radius:10px;padding:12px;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
+.stats-output{width:100%;min-height:260px;max-height:58vh;resize:vertical;background:#0d121c;color:#e5edf9;border:1px solid #39465d;border-radius:10px;padding:12px;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}.purple-target-label{font-size:11px;font-weight:850;letter-spacing:.1em;color:#aab5c7}.purple-target-input{width:100%;background:#0d121c;color:#f4f6fb;border:1px solid #536b8b;border-radius:10px;padding:13px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.purple-result{background:#0d121c;border:1px solid #39465d;border-radius:12px;padding:16px;color:#8ce4a4;font-size:20px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:70px}
 .stats-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .stats-actions button{border:1px solid #536b8b;background:#202d40;color:#e5edf9;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer}
 .stats-actions .stats-copy{background:#294b39;border-color:#47795a;color:#d9ffe5}
@@ -105,13 +105,13 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 </head>
 <body>
 <header>
-  <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsMenu">☰</button><div class="settings-menu" id="settingsMenu"><button class="leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button><button class="copy-stats-menu-button" id="openStats" type="button">▤ &nbsp; COPY STATS</button><button class="refresh-button" id="refreshPage" type="button">↻ &nbsp; REFRESH PAGE</button><button class="reset-button" id="resetProgress" type="button">↺ &nbsp; RESET PROGRESS</button></div></div>
+  <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsMenu">☰</button><div class="settings-menu" id="settingsMenu"><button class="leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button><button class="copy-stats-menu-button" id="openStats" type="button">◷ &nbsp; PURPLE CALCULATOR</button><button class="refresh-button" id="refreshPage" type="button">↻ &nbsp; REFRESH PAGE</button><button class="reset-button" id="resetProgress" type="button">↺ &nbsp; RESET PROGRESS</button></div></div>
   <div class="brand">M E R G E</div>
   <div class="money" id="money">€10</div>
   <div class="rate" id="moneyRate">+€1 / second</div>
   <div class="event-banner" id="eventBanner"></div>
 </header>
-<div class="stats-overlay" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="stats-dialog"><h2 id="statsTitle">YOUR MERGE STATS</h2><p class="stats-help">This is a complete snapshot of your progress and active production modifiers. Copy the text below and paste it into ChatGPT.</p><textarea class="stats-output" id="statsOutput" readonly spellcheck="false"></textarea><div class="stats-actions"><button type="button" id="closeStats">CLOSE</button><button type="button" class="stats-copy" id="copyStats">COPY TO CLIPBOARD</button></div></div></div>
+<div class="stats-overlay" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="stats-dialog"><h2 id="statsTitle">PURPLE TARGET CALCULATOR</h2><p class="stats-help">Enter how many Purple you want to own. The calculator estimates how long it will take at your current production, assuming you buy each Purple as soon as you can afford it.</p><label class="purple-target-label" for="purpleTarget">TARGET PURPLE</label><input class="purple-target-input" id="purpleTarget" type="number" min="0" max="100000" step="1" value="100" inputmode="numeric"><div class="purple-result" id="purpleEstimate" aria-live="polite">Enter a target and calculate.</div><p class="stats-help">Estimate uses your current Blue balance and Purple-to-Blue production. It assumes production multipliers stay constant and excludes future upgrades and random events.</p><div class="stats-actions"><button type="button" id="closeStats">CLOSE</button><button type="button" class="stats-copy" id="calculatePurple">CALCULATE</button></div></div></div>
 <main>
   <h2 class="section-title">EVOLUTION LEVELS</h2>
   <div class="levels" id="levels"></div>
@@ -640,32 +640,43 @@ document.addEventListener("click",e=>{
   settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");
  }
 });
-const statsOverlay=document.getElementById("statsOverlay"),statsOutput=document.getElementById("statsOutput");
-function buildStatsReport(){
- syncState();
- const production={moneyPerSecond:currentRate(),colorsPerSecond:levels.map((level,i)=>({color:level.name,value:i<6?owned[i+1]*chainRate(i+1):0})),perPurpleBlueProduction:chainRate(6)};
- const costs=levels.map((level,i)=>({color:level.name,nextPurchaseCost:costFor(i),nextUpgradeCost:upgradeCostFor(i)}));
- return {report:"MERGE COMPLETE GAME SNAPSHOT",formatVersion:1,exportedAt:new Date().toISOString(),current:{money,owned:Object.fromEntries(levels.map((level,i)=>[level.name,owned[i]])),upgradeLevels:Object.fromEntries(levels.map((level,i)=>[level.name,upgradeLevels[i]]))},production,costs,derivedModifiers:{globalCashMultiplier:globalMultiplier(),globalChainMultiplier:globalChainMultiplier(),achievementBonus:achievementBonus(),prestigeBonus:1+state.totalPrestigePoints*0.05,offlineCapSeconds:offlineCapSeconds()},gameState:state};
+const statsOverlay=document.getElementById("statsOverlay"),purpleTarget=document.getElementById("purpleTarget"),purpleEstimate=document.getElementById("purpleEstimate");
+function estimatePurpleTime(target){
+ const goal=Math.ceil(target),start=Math.floor(owned[6]);
+ if(goal<=start)return 0;
+ let blue=owned[5],purple=start,seconds=0;
+ const bluePerPurple=chainRate(6),costFactor=10*Math.pow(1.15,6)*(challengeActive("bulk_merger")?1.5:1);
+ for(let n=0;n<goal-start;n++){
+  const cost=costFactor*Math.pow(1.18,purple),rate=purple*bluePerPurple;
+  if(blue<cost){if(rate<=0)return Infinity;const wait=(cost-blue)/rate;seconds+=wait;blue+=rate*wait;}
+  blue-=cost;purple++;
+  if(!Number.isFinite(seconds)||seconds>1e15)return Infinity;
+ }
+ return seconds;
+}
+function formatDuration(seconds){
+ if(!Number.isFinite(seconds))return "Unable to estimate";
+ if(seconds<=0)return "You already reached this target!";
+ let s=Math.ceil(seconds);const days=Math.floor(s/86400);s%=86400;const hours=Math.floor(s/3600);s%=3600;const minutes=Math.floor(s/60);s%=60;
+ const parts=[];if(days)parts.push(days+"d");if(hours)parts.push(hours+"h");if(minutes)parts.push(minutes+"m");if(!days&&!hours&&!minutes||s&&parts.length<2)parts.push(s+"s");
+ return parts.join(" ");
+}
+function calculatePurple(){
+ const target=Number(purpleTarget.value);
+ if(!Number.isFinite(target)||target<0||target>100000){purpleEstimate.textContent="Enter a target between 0 and 100,000 Purple.";return;}
+ const goal=Math.ceil(target),remaining=Math.max(0,goal-Math.floor(owned[6]));
+ if(remaining===0){purpleEstimate.textContent="You already own "+fmt(owned[6])+" Purple. Target reached!";return;}
+ const seconds=estimatePurpleTime(goal);
+ purpleEstimate.textContent=remaining+" more Purple · "+formatDuration(seconds);
 }
 document.getElementById("openStats").addEventListener("click",()=>{
- statsOutput.value=JSON.stringify(buildStatsReport(),null,2);
- statsOverlay.classList.add("open");
- settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");
- statsOutput.focus();statsOutput.select();
+ purpleTarget.value="100";calculatePurple();statsOverlay.classList.add("open");
+ settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");purpleTarget.focus();
 });
 document.getElementById("closeStats").addEventListener("click",()=>statsOverlay.classList.remove("open"));
 statsOverlay.addEventListener("click",e=>{if(e.target===statsOverlay)statsOverlay.classList.remove("open");});
-document.getElementById("copyStats").addEventListener("click",async()=>{
- statsOutput.focus();statsOutput.select();
- const button=document.getElementById("copyStats");
- try{
-  await navigator.clipboard.writeText(statsOutput.value);
-  button.textContent="COPIED!";
- }catch(e){
-  const copied=document.execCommand("copy");
-  button.textContent=copied?"COPIED!":"SELECT TEXT AND COPY";
- }
-});
+document.getElementById("calculatePurple").addEventListener("click",calculatePurple);
+purpleTarget.addEventListener("keydown",e=>{if(e.key==="Enter")calculatePurple();});
 document.getElementById("refreshPage").addEventListener("click",()=>location.reload());
 document.getElementById("leaveChallenge").addEventListener("click",()=>{leaveChallenge();settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");});
 document.getElementById("resetProgress").addEventListener("click",()=>{
