@@ -87,7 +87,17 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .milestone-row:not(.done) .achievement-reward{color:#ff7777}
 .progress-track{height:6px;background:#252d3b;border-radius:8px;overflow:hidden;margin-top:6px}
 .progress-fill{height:100%;background:#71d99a;border-radius:8px}
-.mission-copy,.research-copy,.milestone-copy{min-width:0;flex:1}.milestone-group{min-width:0;margin-bottom:12px}.milestone-group:last-child{margin-bottom:0}
+.mission-copy,.research-copy,.milestone-copy{min-width:0;flex:1}
+.milestone-group{min-width:0;margin-bottom:8px;background:#0e131d;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.milestone-group:last-child{margin-bottom:0}
+.milestone-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;cursor:pointer;font-size:12px;font-weight:900;letter-spacing:.06em}
+.milestone-summary::-webkit-details-marker{display:none}
+.milestone-summary:after{content:"＋";color:var(--muted);font-size:16px}
+.milestone-group[open]>.milestone-summary:after{content:"−"}
+.milestone-summary-count{margin-left:auto;color:#8ce4a4;font-size:10px;letter-spacing:0;font-weight:800;white-space:nowrap}
+.milestone-items{padding:0 9px 9px}
+.milestone-items .milestone-row:first-child{margin-top:0}
+@media(max-width:680px){.milestone-summary{padding:10px;font-size:11px}.milestone-items{padding:0 7px 7px}}
 .mission-name,.research-name,.milestone-name{font-size:12px;font-weight:850}
 .mission-desc,.research-desc,.milestone-desc{font-size:10px;color:var(--muted);margin-top:3px}
 .small-action{border:1px solid #59647a;background:#283247;color:#f4f6fb;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
@@ -395,13 +405,18 @@ function buyResearch(id){
 }
 function renderMilestones(){
  const groups=levels.map((l,i)=>{
+  const completed=milestoneTargets.filter(target=>state.milestones.includes(i+"-"+target)).length;
   const rows=milestoneTargets.map(target=>{
    const id=i+"-"+target,done=state.milestones.includes(id),progress=Math.min(1,owned[i]/target);
    return '<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Completed · permanent +0.5% cash production':'Own '+fmt(owned[i])+' / '+fmt(target)+' · reward: +0.5% cash production')+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(progress*100)+'%"></div></div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>';
   }).join("");
-  return '<div class="milestone-group"><div class="fusion-heading">'+l.name.toUpperCase()+' MILESTONES</div>'+rows+'</div>';
+  return '<details class="milestone-group"><summary class="milestone-summary">'+l.name.toUpperCase()+' MILESTONES <span class="milestone-summary-count">'+completed+'/'+milestoneTargets.length+' COMPLETED</span></summary><div class="milestone-items">'+rows+'</div></details>';
  });
- document.getElementById("milestones").innerHTML=groups.join("");
+ const root=document.getElementById("milestones");
+ root.innerHTML=groups.join("");
+ root.querySelectorAll(".milestone-group").forEach(group=>group.addEventListener("toggle",()=>{
+  if(group.open)root.querySelectorAll(".milestone-group").forEach(other=>{if(other!==group)other.open=false;});
+ }));
 }
 function renderDashboard(){
  const values=(state.history||[]).map(x=>Number(x.rate)||0);
