@@ -310,14 +310,14 @@ function maxUpgradeFor(i){
  const available=i===0?money:owned[i-1];
  const firstCost=upgradeCostFor(i);
  if(available+1e-9<firstCost)return {count:0,total:0};
- const ratio=2.0;
+ const ratio=1.9;
  let count=Math.max(0,Math.floor(Math.log1p(available*(ratio-1)/firstCost)/Math.log(ratio)));
  let total=firstCost*(Math.pow(ratio,count)-1)/(ratio-1);
  while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(ratio,count)-1)/(ratio-1);}
  while(firstCost*Math.pow(ratio,count)<=available-total+1e-7){total+=firstCost*Math.pow(ratio,count);count++;}
  return {count,total};
 }
-const upgradeCostFor=i=>(i===0?35:15)*Math.pow(2,upgradeLevels[i])*(challengeActive("bulk_merger")?1.5:1);
+const upgradeCostFor=i=>(i===0?35:15)*Math.pow(1.9,upgradeLevels[i])*(challengeActive("bulk_merger")?1.5:1);
 const productionMultiplier=i=>1+upgradeLevels[i]*0.08;
 const achievementBonus=()=>1+state.achievements.length*0.01;
 const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.1,state.prestigeShopLevels[0]||0)*Math.pow(1.03,state.fusionLevels[0]||0);
