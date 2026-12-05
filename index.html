@@ -221,14 +221,17 @@ const singularityOffers=[
  {name:"Void Engine",desc:"+8% cash production per level.",max:10,baseCost:10,index:3},
  {name:"Quantum Cascade",desc:"+8% color-chain production per level.",max:10,baseCost:10,index:4},
  {name:"Chrono Archive",desc:"+1 hour of offline progress per level.",max:5,baseCost:25,index:5},
- {name:"Auto Buyer",desc:"Automatically buys production upgrades first, then all colors.",max:1,baseCost:1e40,index:6,currency:"money"}
+ {name:"Auto Buyer",desc:"Automatically buys production upgrades first, then all colors.",max:1,baseCost:1e40,index:6,currency:"money"},
+ {name:"Purple Synthesis",desc:"Generates Purple directly, even without Blue.",max:5,baseCost:1e40,costMultiplier:100,index:7,currency:"money"}
 ];
+const purpleSynthesisRates=[0,0.01,0.03,0.08,0.2,0.5];
+const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0);
 const prestigeShopOffers=[
  {name:"Cash Core",desc:"+10% cash production per level.",max:10,baseCost:1,costStep:1},
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
@@ -236,7 +239,7 @@ try{
 }catch(e){}
 if(!Array.isArray(state.prestigeShopLevels)||state.prestigeShopLevels.length!==3)state.prestigeShopLevels=[0,0,0];
 if(!Number.isFinite(state.totalPrestigePoints))state.totalPrestigePoints=state.prestigePoints||0;
-if(!Array.isArray(state.fusionLevels))state.fusionLevels=[0,0,0,0,0,0,0];else state.fusionLevels=[...state.fusionLevels,...Array(Math.max(0,7-state.fusionLevels.length)).fill(0)].slice(0,7);state.singularityUnlocked=!!state.singularityUnlocked||(!state.activeChallenge&&state.owned[6]>=100);
+if(!Array.isArray(state.fusionLevels))state.fusionLevels=[0,0,0,0,0,0,0,0];else state.fusionLevels=[...state.fusionLevels,...Array(Math.max(0,8-state.fusionLevels.length)).fill(0)].slice(0,8);state.singularityUnlocked=!!state.singularityUnlocked||(!state.activeChallenge&&state.owned[6]>=100);
 if(!state.activeChallenge&&state.owned[6]>=1)state.fusionUnlocked=true;
 let money=state.money,owned=state.owned,upgradeLevels=state.upgradeLevels;
 let offlineReward=0,offlineElapsed=0;
@@ -341,6 +344,7 @@ function advanceOneSecond(countPlay,at=Date.now()){
  if(state.activeChallenge)state.challengeCashEarned=(state.challengeCashEarned||0)+cash;
  if(countPlay)state.playSeconds++;
  const before=owned.slice();for(let i=1;i<levels.length;i++)owned[i-1]+=before[i]*chainRate(i);
+ owned[6]+=purpleSynthesisRate();
  checkChallenge();checkSingularityUnlock();if(!state.activeChallenge&&owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;autoBuyerTick();
 }
 function applyOfflineProgress(){
@@ -418,7 +422,7 @@ function showOfflineReward(){
 function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
 function save(){syncState();state.lastSaveAt=Date.now();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
 function renderProductionRates(){
- const entries=[{name:"MONEY",value:currentRate(),money:true},...levels.map((level,i)=>({name:level.name.toUpperCase(),value:i<levels.length-1?owned[i+1]*chainRate(i+1):0}))];
+ const entries=[{name:"MONEY",value:currentRate(),money:true},...levels.map((level,i)=>({name:level.name.toUpperCase(),value:i<levels.length-1?owned[i+1]*chainRate(i+1):(i===6?purpleSynthesisRate():0)}))];
  document.getElementById("productionRates").innerHTML=entries.map(item=>'<div class="production-card"><div class="production-label">' + item.name + '</div><div class="production-value">' + (item.money?moneyFmt(item.value):fmt(item.value)) + '<small> / sec</small></div></div>').join("");
 }
 function render(){
@@ -550,8 +554,8 @@ function renderFusionLab(){
   return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+' Next cost: '+fmt(cost)+' Purple</div></div><button class="small-action" data-fusion="'+i+'" '+(maxed||owned[6]<cost||state.activeChallenge?'disabled':'')+' >'+(maxed?'MAX LEVEL':'RESEARCH')+'</button></div>';
  }).join("");
  const advanced=state.singularityUnlocked
-  ? '<div class="fusion-heading">SINGULARITY RESEARCH</div>'+singularityOffers.map(o=>{const level=state.fusionLevels[o.index]||0,cost=o.baseCost*Math.pow(2,level),currency=o.currency==="money"?"Money":"Purple",canAfford=o.currency==="money"?money>=cost:owned[6]>=cost,maxed=level>=o.max;return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+' Next cost: '+fmt(cost)+' '+currency+'</div></div><button class="small-action" data-singularity="'+o.index+'" '+(maxed||!canAfford||state.activeChallenge?'disabled':'')+'>'+(maxed?'MAX LEVEL':'RESEARCH')+'</button></div>';}).join("")
-  : '<div class="fusion-heading">SINGULARITY RESEARCH</div><div class="feature-card"><div class="feature-title">LOCKED · 100 PURPLE</div><div class="feature-desc">Reach 100 Purple in your normal run to unlock four permanent technologies. This unlock survives Prestige.</div></div>';
+  ? '<div class="fusion-heading">SINGULARITY RESEARCH</div>'+singularityOffers.map(o=>{const level=state.fusionLevels[o.index]||0,cost=o.baseCost*Math.pow(o.costMultiplier||2,level),currency=o.currency==="money"?"Money":"Purple",canAfford=o.currency==="money"?money>=cost:owned[6]>=cost,maxed=level>=o.max;return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+' Next cost: '+fmt(cost)+' '+currency+'</div></div><button class="small-action" data-singularity="'+o.index+'" '+(maxed||!canAfford||state.activeChallenge?'disabled':'')+'>'+(maxed?'MAX LEVEL':'RESEARCH')+'</button></div>';}).join("")
+  : '<div class="fusion-heading">SINGULARITY RESEARCH</div><div class="feature-card"><div class="feature-title">LOCKED · 100 PURPLE</div><div class="feature-desc">Reach 100 Purple in your normal run to unlock five permanent technologies. This unlock survives Prestige.</div></div>';
  root.innerHTML=base+advanced;
  root.querySelectorAll("[data-fusion]").forEach(b=>b.addEventListener("click",()=>buyFusionUpgrade(Number(b.dataset.fusion))));
  root.querySelectorAll("[data-singularity]").forEach(b=>b.addEventListener("click",()=>buySingularityUpgrade(Number(b.dataset.singularity))));
@@ -564,7 +568,7 @@ function buyFusionUpgrade(i){
 }
 function buySingularityUpgrade(index){
  const o=singularityOffers.find(x=>x.index===index);if(!o||!state.singularityUnlocked||state.activeChallenge)return;
- const level=state.fusionLevels[index]||0,cost=o.baseCost*Math.pow(2,level);
+ const level=state.fusionLevels[index]||0,cost=o.baseCost*Math.pow(o.costMultiplier||2,level);
  if(level>=o.max)return;
  if(o.currency==="money"){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[6]<cost)return;owned[6]-=cost;}
