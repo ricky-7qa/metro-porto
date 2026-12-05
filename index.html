@@ -241,7 +241,7 @@ const singularityOffers=[
  {name:"Purple Synthesis",desc:"Generates Purple directly, even without Blue.",max:5,baseCost:1e40,costMultiplier:100,index:7,currency:"money"}
 ];
 const purpleSynthesisRates=[0,0.01,0.03,0.08,0.2,0.5];
-const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0);
+const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0)*colorAscensionProductionBonus(6);
 const prestigeShopOffers=[
  {name:"Cash Core",desc:"+10% cash production per level.",max:10,baseCost:1,costStep:1},
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
@@ -288,7 +288,7 @@ function sanitizeLoadedState(){
  state.achievements=Array.isArray(state.achievements)?Array.from(new Set(state.achievements.filter(v=>achievements.some(a=>a.id===v)))):[];
  state.research=Array.isArray(state.research)?Array.from(new Set(state.research.filter(v=>researchOffers.some(a=>a.id===v)))):[];
  state.milestones=Array.isArray(state.milestones)?Array.from(new Set(state.milestones.filter(v=>typeof v==="string"&&/^[0-6]-\d+$/.test(v)&&milestoneTargets.includes(Number(v.split("-")[1]))))):[];
- state.colorAscensions=Array.from({length:7},(_,i)=>[-1,0,1,2].includes(Number(state.colorAscensions?.[i]))?Number(state.colorAscensions[i]):-1);
+ state.colorAscensions=Array.from({length:7},(_,i)=>{const v=state.colorAscensions?.[i];return Number.isInteger(v)&&[-1,0,1,2].includes(v)?v:-1;});
  state.completedChallenges=Array.isArray(state.completedChallenges)?Array.from(new Set(state.completedChallenges.filter(v=>challengeOffers.some(a=>a.id===v)))):[];
  state.dailyClaims=Array.isArray(state.dailyClaims)?Array.from(new Set(state.dailyClaims.filter(v=>["earn","buy","green"].includes(v)))):[];
  state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
