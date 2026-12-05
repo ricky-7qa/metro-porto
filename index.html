@@ -48,6 +48,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 
 .panel-section{margin-top:24px;border:1px solid var(--line);background:linear-gradient(160deg,#171d29,#111620);border-radius:14px;padding:15px}
 .panel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.production-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.production-card{background:#0e131d;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}.production-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em}.production-value{font-size:18px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.production-value small{font-size:10px;color:var(--muted);font-weight:700}@media(max-width:680px){.production-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.production-card{padding:10px}.production-value{font-size:16px}}
 .feature-card{background:#0e131d;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
 .feature-title{font-size:13px;font-weight:850}
 .feature-desc{font-size:11px;color:var(--muted);margin:5px 0 9px}
@@ -97,6 +98,10 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
   <h2 class="section-title">EVOLUTION LEVELS</h2>
   <div class="levels" id="levels"></div>
   <div class="info">Each level generates the level directly before it every second. Buying a higher level consumes units of the previous level.</div>
+  <section class="panel-section">
+    <h2 class="section-title">PRODUCTION PER SECOND</h2>
+    <div class="production-grid" id="productionRates"></div>
+  </section>
   <section class="panel-section">
     <h2 class="section-title">DAILY MISSIONS</h2>
     <div id="dailyMissions"></div>
@@ -392,6 +397,10 @@ function showOfflineReward(){
 }
 function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
 function save(){syncState();state.lastSaveAt=Date.now();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
+function renderProductionRates(){
+ const entries=[{name:"MONEY",value:currentRate(),money:true},...levels.map((level,i)=>({name:level.name.toUpperCase(),value:i<levels.length-1?owned[i+1]*chainRate(i+1):0}))];
+ document.getElementById("productionRates").innerHTML=entries.map(item=>'<div class="production-card"><div class="production-label">' + item.name + '</div><div class="production-value">' + (item.money?moneyFmt(item.value):fmt(item.value)) + '<small> / sec</small></div></div>').join("");
+}
 function render(){
  const leaveButton=document.getElementById("leaveChallenge");if(leaveButton)leaveButton.style.display=state.activeChallenge?"inline-block":"none";
  document.getElementById("money").textContent=moneyFmt(money);
@@ -409,7 +418,7 @@ function render(){
  document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  document.querySelectorAll("[data-upgrade-max]").forEach(b=>b.addEventListener("click",()=>buyUpgradeMax(Number(b.dataset.upgradeMax))));
- renderMultipliers();renderAchievements();renderStats();renderPrestige();renderPrestigeShop();renderFusionLab();renderChallengeBoard();renderDailyMissions();renderResearch();renderMilestones();renderDashboard();renderEvent();
+ renderProductionRates();renderMultipliers();renderAchievements();renderStats();renderPrestige();renderPrestigeShop();renderFusionLab();renderChallengeBoard();renderDailyMissions();renderResearch();renderMilestones();renderDashboard();renderEvent();
 }
 function buy(i){
  const cost=costFor(i);
