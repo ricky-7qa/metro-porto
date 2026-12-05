@@ -334,7 +334,7 @@ const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplie
 const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
 const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
 const milestoneRewardPercent=index=>0.005+index*0.0005;
-const milestoneBonusFor=colorIndex=>1+milestoneTargets.reduce((sum,target,index)=>sum+(state.milestones.includes(colorIndex+"-"+target)?milestoneRewardPercent(index):0),0);
+const milestoneBonusFor=colorIndex=>1+milestoneTargets.reduce((sum,target,index)=>sum+(state.milestones.includes(colorIndex+"-"+target)?milestoneRewardPercent(index):0),0)+(milestoneTargets.every(target=>state.milestones.includes(colorIndex+"-"+target))?0.02:0);
 const milestoneCashBonus=()=>milestoneBonusFor(0);
 const eventCash=()=>state.activeEvent==="cash"?2:1;
 const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneCashBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
@@ -416,7 +416,8 @@ function renderMilestones(){
    const rewardType=i===0?'cash production':l.name+' chain production';
    return '<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Completed · permanent +'+reward.toFixed(2)+'% '+rewardType:'Own '+fmt(owned[i])+' / '+fmt(target)+' · reward: +'+reward.toFixed(2)+'% '+rewardType)+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(progress*100)+'%"></div></div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>';
   }).join("");
-  return '<details class="milestone-group" data-color-index="'+i+'" '+(i===openIndex?'open':'')+'><summary class="milestone-summary">'+l.name.toUpperCase()+' MILESTONES <span class="milestone-summary-count">'+completed+'/'+milestoneTargets.length+' COMPLETED</span></summary><div class="milestone-items">'+rows+'</div></details>';
+  const mastered=completed===milestoneTargets.length;
+  return '<details class="milestone-group" data-color-index="'+i+'" '+(i===openIndex?'open':'')+'><summary class="milestone-summary">'+l.name.toUpperCase()+' MILESTONES <span class="milestone-summary-count">'+(mastered?'★ MASTERED · +2% BONUS':completed+'/'+milestoneTargets.length+' COMPLETED')+'</span></summary><div class="milestone-items">'+rows+'</div></details>';
  });
  root.innerHTML=groups.join("");
  root.querySelectorAll(".milestone-group").forEach(group=>group.addEventListener("toggle",()=>{
