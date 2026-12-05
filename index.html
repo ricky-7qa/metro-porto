@@ -295,15 +295,15 @@ const fmt=n=>{
 };
 const moneyFmt=n=>"€"+fmt(n);
 const challengeActive=id=>state.activeChallenge===id;
-const costFor=i=>10*Math.pow(1.15,i)*Math.pow(1.18,owned[i])*(challengeActive("bulk_merger")?1.5:1);
+const costFor=i=>10*Math.pow(1.15,i)*Math.pow(i===6?1.12:1.18,owned[i])*(challengeActive("bulk_merger")?1.5:1);
 function maxBuyFor(i){
  const available=i===0?money:owned[i-1];
- const firstCost=costFor(i);
+ const firstCost=costFor(i),growth=i===6?0.12:0.18,factor=1+growth;
  if(available+1e-9<firstCost)return {count:0,total:0};
- let count=Math.max(0,Math.floor(Math.log1p(available*0.18/firstCost)/Math.log(1.18)));
- let total=firstCost*(Math.pow(1.18,count)-1)/0.18;
- while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(1.18,count)-1)/0.18;}
- while(firstCost*Math.pow(1.18,count)<=available-total+1e-7){total+=firstCost*Math.pow(1.18,count);count++;}
+ let count=Math.max(0,Math.floor(Math.log1p(available*growth/firstCost)/Math.log(factor)));
+ let total=firstCost*(Math.pow(factor,count)-1)/growth;
+ while(count>0 && total>available+1e-7){count--;total=firstCost*(Math.pow(factor,count)-1)/growth;}
+ while(firstCost*Math.pow(factor,count)<=available-total+1e-7){total+=firstCost*Math.pow(factor,count);count++;}
  return {count,total};
 }
 function maxUpgradeFor(i){
@@ -327,7 +327,7 @@ const milestoneBonus=()=>1+state.milestones.length*0.005;
 const eventCash=()=>state.activeEvent==="cash"?2:1;
 const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
 const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.03,state.fusionLevels[0]||0);
-const chainRate=i=>productionMultiplier(i)*globalChainMultiplier()*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
+const chainRate=i=>productionMultiplier(i)*globalChainMultiplier()*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
 const offlineCapSeconds=()=>28800+(state.prestigeShopLevels[2]||0)*7200+(state.fusionLevels[5]||0)*3600;
 function checkSingularityUnlock(){if(!state.activeChallenge&&owned[6]>=100)state.singularityUnlocked=true;}
 
@@ -651,7 +651,7 @@ function estimatePurpleTime(target){
  let blue=owned[5],purple=start,seconds=0;
  const bluePerPurple=chainRate(6),costFactor=10*Math.pow(1.15,6)*(challengeActive("bulk_merger")?1.5:1);
  for(let n=0;n<goal-start;n++){
-  const cost=costFactor*Math.pow(1.18,purple),rate=purple*bluePerPurple;
+  const cost=costFactor*Math.pow(1.12,purple),rate=purple*bluePerPurple;
   if(blue<cost){if(rate<=0)return Infinity;const wait=(cost-blue)/rate;seconds+=wait;blue+=rate*wait;}
   blue-=cost;purple++;
   if(!Number.isFinite(seconds)||seconds>1e15)return Infinity;
