@@ -13,8 +13,9 @@ header{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--li
 .reset-button{border:1px solid #70434a;background:#29191e;color:#ffb6bd;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:850;cursor:pointer}
 .reset-button:hover{background:#3a2027}
 .refresh-button{border:1px solid #405b78;background:#172536;color:#b9d9ff;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:850;cursor:pointer;margin-right:6px}
+.leave-challenge-button{border:1px solid #8a4c55;background:#351b22;color:#ffc0c6;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:900;cursor:pointer;margin-right:6px}.leave-challenge-button:hover{background:#512630}
 .refresh-button:hover{background:#20354b}
-@media(max-width:680px){header{padding-top:55px}.header-actions{top:10px;right:10px}.reset-button{padding:7px 9px;font-size:10px}.refresh-button{padding:7px 9px;font-size:10px;margin-right:4px}}
+@media(max-width:680px){header{padding-top:55px}.header-actions{top:10px;right:10px}.reset-button{padding:7px 9px;font-size:10px}.refresh-button{padding:7px 9px;font-size:10px;margin-right:4px}.leave-challenge-button{padding:7px 8px;font-size:9px;margin-right:3px}}
 .brand{font-weight:950;letter-spacing:.28em;font-size:13px;color:#aab3c4}
 .money{font-size:clamp(34px,7vw,54px);font-weight:900;letter-spacing:-.04em;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .rate{color:#8ce4a4;font-weight:750;font-size:14px}
@@ -86,7 +87,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 </head>
 <body>
 <header>
-  <div class="header-actions"><button class="refresh-button" id="refreshPage" type="button">REFRESH PAGE</button><button class="reset-button" id="resetProgress">RESET PROGRESS</button></div>
+  <div class="header-actions"><button class="leave-challenge-button" id="leaveChallenge" type="button" style="display:none">LEAVE CHALLENGE</button><button class="refresh-button" id="refreshPage" type="button">REFRESH PAGE</button><button class="reset-button" id="resetProgress">RESET PROGRESS</button></div>
   <div class="brand">M E R G E</div>
   <div class="money" id="money">€10</div>
   <div class="rate" id="moneyRate">+€1 / second</div>
@@ -392,6 +393,7 @@ function showOfflineReward(){
 function syncState(){state.money=money;state.owned=owned;state.upgradeLevels=upgradeLevels;}
 function save(){syncState();state.lastSaveAt=Date.now();try{localStorage.setItem("mergeSaveV2",JSON.stringify(state));}catch(e){}}
 function render(){
+ const leaveButton=document.getElementById("leaveChallenge");if(leaveButton)leaveButton.style.display=state.activeChallenge?"inline-block":"none";
  document.getElementById("money").textContent=moneyFmt(money);
  document.getElementById("moneyRate").textContent="+"+moneyFmt(currentRate())+" / second";
  document.getElementById("levels").innerHTML=levels.map((l,i)=>{
@@ -534,6 +536,13 @@ function restoreChallengeRun(){
  state.activeEvent=saved.activeEvent||"";state.eventSeconds=saved.eventSeconds||0;state.eventCooldown=saved.eventCooldown||180;
  state.challengeSavedRun=null;
 }
+function leaveChallenge(){
+ if(!state.activeChallenge||!state.challengeSavedRun)return;
+ if(!confirm("Leave this challenge? Its progress will be lost. Your normal run will be restored."))return;
+ restoreChallengeRun();
+ state.activeChallenge="";state.challengeStartEarned=0;state.challengeStartPurchases=state.totalPurchases;state.challengeStartPurple=0;state.challengeCashEarned=0;state.challengePurpleEarned=0;
+ render();save();
+}
 function startChallenge(id){
  const ch=challengeOffers.find(x=>x.id===id);
  if(!ch||state.activeChallenge||(state.completedChallenges||[]).includes(id))return;
@@ -561,6 +570,7 @@ function renderPrestige(){
 }
 document.getElementById("prestigeButton").addEventListener("click",prestige);
 document.getElementById("refreshPage").addEventListener("click",()=>location.reload());
+document.getElementById("leaveChallenge").addEventListener("click",leaveChallenge);
 document.getElementById("resetProgress").addEventListener("click",()=>{
  if(!confirm("Are you sure you want to delete ALL progress? This cannot be undone."))return;
  localStorage.removeItem("mergeSaveV2");
