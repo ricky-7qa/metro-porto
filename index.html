@@ -140,6 +140,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
       <div class="feature-title">Permanent production bonus</div>
       <div class="feature-desc" id="prestigeStatus"></div>
       <div class="feature-title" id="prestigePoints">Prestige Points: 0</div>
+      <div class="feature-desc" id="prestigeBonus">Lifetime Prestige Bonus: +0% to money and all colors.</div>
       <button class="feature-button" id="prestigeButton">PRESTIGE</button>
     </div>
   </section>
@@ -574,6 +575,7 @@ const prestigeGain=()=>state.runEarned>=1e27?Math.floor(Math.log10(state.runEarn
 function renderPrestige(){
  const gain=prestigeGain();
  document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
+ document.getElementById("prestigeBonus").textContent="Lifetime Prestige Bonus: +"+((state.totalPrestigePoints||0)*5).toFixed(0)+"% to money and all colors.";
  document.getElementById("prestigeStatus").textContent=state.activeChallenge?"Prestige is unavailable during a challenge. Complete it to return to your normal run.":gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1e27-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
  const b=document.getElementById("prestigeButton");b.disabled=!!state.activeChallenge||gain<1;b.textContent=state.activeChallenge?"CHALLENGE ACTIVE":gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
 }
