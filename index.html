@@ -259,13 +259,14 @@ const purpleMilestoneRewards=[
  {target:100000,name:"SYNTHESIS LEVEL 7",desc:"Unlock Purple Synthesis Level 7 · 2 Purple/s.",type:"unlock",level:7},
  {target:250000,name:"SYNTHESIS IV",desc:"+50% Purple Synthesis production.",type:"synthesis",bonus:0.50},
  {target:500000,name:"PURPLE ECONOMY IV",desc:"Purple purchases cost 25% less.",type:"discount",bonus:0.25},
- {target:1000000,name:"PURPLE ASCENSION",desc:"Reach the ultimate Purple milestone.",type:"final"}
+ {target:1000000,name:"PURPLE ASCENSION",desc:"Double all Purple production permanently.",type:"final",bonus:1}
 ];
 const purpleMilestoneUnlocked=target=>(state.purpleMilestones||[]).includes(target);
 const purpleSynthesisMaxLevel=()=>purpleMilestoneUnlocked(100000)?7:purpleMilestoneUnlocked(5000)?6:5;
 const purpleMilestoneBonus=type=>1+purpleMilestoneRewards.filter(r=>r.type===type&&purpleMilestoneUnlocked(r.target)).reduce((sum,r)=>sum+r.bonus,0);
 const purpleMilestoneDiscount=()=>purpleMilestoneRewards.filter(r=>r.type==="discount"&&purpleMilestoneUnlocked(r.target)).reduce((sum,r)=>sum+r.bonus,0);
-const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0)*purpleMilestoneBonus("synthesis")*colorAscensionProductionBonus(6)*eventBoostFor(6);
+const purpleAscensionBonus=()=>purpleMilestoneUnlocked(1000000)?2:1;
+const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0)*purpleMilestoneBonus("synthesis")*purpleAscensionBonus()*colorAscensionProductionBonus(6)*eventBoostFor(6);
 const prestigeShopOffers=[
  {name:"Cash Core",desc:"+10% cash production per level.",max:10,baseCost:1,costStep:1},
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
@@ -379,7 +380,7 @@ const milestoneCashBonus=()=>milestoneBonusFor(0);
 const eventCash=()=> (state.activeEvent==="cash"?2:1)*eventBoostFor(0);
 const currentRate=()=>owned[0]*productionMultiplier(0)*colorAscensionProductionBonus(0)*globalMultiplier()*researchCash()*milestoneCashBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
 const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.03,state.fusionLevels[0]||0);
-const chainRate=i=>productionMultiplier(i)*colorAscensionProductionBonus(i)*(i===6?purpleMilestoneBonus("production"):1)*globalChainMultiplier()*researchChain()*milestoneBonusFor(i)*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*eventBoostFor(i-1)*(challengeActive("chain_builder")?0.5:1);
+const chainRate=i=>productionMultiplier(i)*colorAscensionProductionBonus(i)*(i===6?purpleMilestoneBonus("production")*purpleAscensionBonus():1)*globalChainMultiplier()*researchChain()*milestoneBonusFor(i)*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*eventBoostFor(i-1)*(challengeActive("chain_builder")?0.5:1);
 const offlineCapSeconds=()=>28800+(state.prestigeShopLevels[2]||0)*7200+(state.fusionLevels[5]||0)*3600;
 function checkSingularityUnlock(){if(!state.activeChallenge&&owned[6]>=100)state.singularityUnlocked=true;}
 
