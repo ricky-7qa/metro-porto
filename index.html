@@ -15,6 +15,18 @@ header{padding:22px 18px 18px;text-align:center;border-bottom:1px solid var(--li
 .settings-menu{position:absolute;right:0;top:48px;min-width:176px;padding:7px;background:#171e2b;border:1px solid #46536b;border-radius:12px;box-shadow:0 12px 32px #0009;display:none;flex-direction:column;gap:6px}
 .settings-menu.open{display:flex}
 .settings-menu button{width:100%;text-align:left;border-radius:8px;padding:10px 11px;font-size:11px;font-weight:850;cursor:pointer}
+.copy-stats-menu-button{border:1px solid #536b8b;background:#202d40;color:#d4e5ff}
+.copy-stats-menu-button:hover{background:#2b3c55}
+.stats-overlay{position:fixed;inset:0;z-index:20;background:#05070bcc;display:none;align-items:center;justify-content:center;padding:16px}
+.stats-overlay.open{display:flex}
+.stats-dialog{width:min(720px,100%);max-height:90vh;background:#171e2b;border:1px solid #46536b;border-radius:16px;padding:16px;box-shadow:0 20px 70px #000b;display:flex;flex-direction:column;gap:10px}
+.stats-dialog h2{margin:0;font-size:15px;letter-spacing:1px}
+.stats-help{margin:0;color:#aab5c7;font-size:12px}
+.stats-output{width:100%;min-height:260px;max-height:58vh;resize:vertical;background:#0d121c;color:#e5edf9;border:1px solid #39465d;border-radius:10px;padding:12px;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
+.stats-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.stats-actions button{border:1px solid #536b8b;background:#202d40;color:#e5edf9;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer}
+.stats-actions .stats-copy{background:#294b39;border-color:#47795a;color:#d9ffe5}
+@media(max-width:680px){.stats-dialog{padding:12px}.stats-output{min-height:220px;font-size:10px}.stats-actions button{flex:1}}
 .reset-button{border:1px solid #70434a;background:#29191e;color:#ffb6bd}
 .reset-button:hover{background:#3a2027}
 .refresh-button{border:1px solid #405b78;background:#172536;color:#b9d9ff}
@@ -93,12 +105,13 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 </head>
 <body>
 <header>
-  <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsMenu">☰</button><div class="settings-menu" id="settingsMenu"><button class="leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button><button class="refresh-button" id="refreshPage" type="button">↻ &nbsp; REFRESH PAGE</button><button class="reset-button" id="resetProgress" type="button">↺ &nbsp; RESET PROGRESS</button></div></div>
+  <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsMenu">☰</button><div class="settings-menu" id="settingsMenu"><button class="leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button><button class="copy-stats-menu-button" id="openStats" type="button">▤ &nbsp; COPY STATS</button><button class="refresh-button" id="refreshPage" type="button">↻ &nbsp; REFRESH PAGE</button><button class="reset-button" id="resetProgress" type="button">↺ &nbsp; RESET PROGRESS</button></div></div>
   <div class="brand">M E R G E</div>
   <div class="money" id="money">€10</div>
   <div class="rate" id="moneyRate">+€1 / second</div>
   <div class="event-banner" id="eventBanner"></div>
 </header>
+<div class="stats-overlay" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="stats-dialog"><h2 id="statsTitle">YOUR MERGE STATS</h2><p class="stats-help">This is a complete snapshot of your progress and active production modifiers. Copy the text below and paste it into ChatGPT.</p><textarea class="stats-output" id="statsOutput" readonly spellcheck="false"></textarea><div class="stats-actions"><button type="button" id="closeStats">CLOSE</button><button type="button" class="stats-copy" id="copyStats">COPY TO CLIPBOARD</button></div></div></div>
 <main>
   <h2 class="section-title">EVOLUTION LEVELS</h2>
   <div class="levels" id="levels"></div>
@@ -593,6 +606,32 @@ settingsToggle.addEventListener("click",()=>{
 document.addEventListener("click",e=>{
  if(!settingsMenu.contains(e.target)&&!settingsToggle.contains(e.target)){
   settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");
+ }
+});
+const statsOverlay=document.getElementById("statsOverlay"),statsOutput=document.getElementById("statsOutput");
+function buildStatsReport(){
+ syncState();
+ const production={moneyPerSecond:currentRate(),colorsPerSecond:levels.map((level,i)=>({color:level.name,value:i<6?owned[i+1]*chainRate(i+1):0})),perPurpleBlueProduction:chainRate(6)};
+ const costs=levels.map((level,i)=>({color:level.name,nextPurchaseCost:costFor(i),nextUpgradeCost:upgradeCostFor(i)}));
+ return {report:"MERGE COMPLETE GAME SNAPSHOT",formatVersion:1,exportedAt:new Date().toISOString(),current:{money,owned:Object.fromEntries(levels.map((level,i)=>[level.name,owned[i]])),upgradeLevels:Object.fromEntries(levels.map((level,i)=>[level.name,upgradeLevels[i]]))},production,costs,derivedModifiers:{globalCashMultiplier:globalMultiplier(),globalChainMultiplier:globalChainMultiplier(),achievementBonus:achievementBonus(),prestigeBonus:1+state.totalPrestigePoints*0.05,offlineCapSeconds:offlineCapSeconds()},gameState:state};
+}
+document.getElementById("openStats").addEventListener("click",()=>{
+ statsOutput.value=JSON.stringify(buildStatsReport(),null,2);
+ statsOverlay.classList.add("open");
+ settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");
+ statsOutput.focus();statsOutput.select();
+});
+document.getElementById("closeStats").addEventListener("click",()=>statsOverlay.classList.remove("open"));
+statsOverlay.addEventListener("click",e=>{if(e.target===statsOverlay)statsOverlay.classList.remove("open");});
+document.getElementById("copyStats").addEventListener("click",async()=>{
+ statsOutput.focus();statsOutput.select();
+ const button=document.getElementById("copyStats");
+ try{
+  await navigator.clipboard.writeText(statsOutput.value);
+  button.textContent="COPIED!";
+ }catch(e){
+  const copied=document.execCommand("copy");
+  button.textContent=copied?"COPIED!":"SELECT TEXT AND COPY";
  }
 });
 document.getElementById("refreshPage").addEventListener("click",()=>location.reload());
