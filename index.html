@@ -333,11 +333,13 @@ const achievementBonus=()=>1+state.achievements.length*0.01;
 const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.1,state.prestigeShopLevels[0]||0)*Math.pow(1.03,state.fusionLevels[0]||0);
 const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
 const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
-const milestoneBonus=()=>1+state.milestones.length*0.005;
+const milestoneRewardPercent=index=>0.005+index*0.0005;
+const milestoneBonusFor=colorIndex=>1+milestoneTargets.reduce((sum,target,index)=>sum+(state.milestones.includes(colorIndex+"-"+target)?milestoneRewardPercent(index):0),0);
+const milestoneCashBonus=()=>milestoneBonusFor(0);
 const eventCash=()=>state.activeEvent==="cash"?2:1;
-const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
+const currentRate=()=>owned[0]*productionMultiplier(0)*globalMultiplier()*researchCash()*milestoneCashBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
 const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.03,state.fusionLevels[0]||0);
-const chainRate=i=>productionMultiplier(i)*globalChainMultiplier()*researchChain()*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
+const chainRate=i=>productionMultiplier(i)*globalChainMultiplier()*researchChain()*milestoneBonusFor(i)*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*(challengeActive("chain_builder")?0.5:1);
 const offlineCapSeconds=()=>28800+(state.prestigeShopLevels[2]||0)*7200+(state.fusionLevels[5]||0)*3600;
 function checkSingularityUnlock(){if(!state.activeChallenge&&owned[6]>=100)state.singularityUnlocked=true;}
 
@@ -410,7 +412,9 @@ function renderMilestones(){
   const completed=milestoneTargets.filter(target=>state.milestones.includes(i+"-"+target)).length;
   const rows=milestoneTargets.map(target=>{
    const id=i+"-"+target,done=state.milestones.includes(id),progress=Math.min(1,owned[i]/target);
-   return '<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Completed · permanent +0.5% cash production':'Own '+fmt(owned[i])+' / '+fmt(target)+' · reward: +0.5% cash production')+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(progress*100)+'%"></div></div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>';
+   const reward=milestoneRewardPercent(milestoneTargets.indexOf(target))*100;
+   const rewardType=i===0?'cash production':l.name+' chain production';
+   return '<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Completed · permanent +'+reward.toFixed(2)+'% '+rewardType:'Own '+fmt(owned[i])+' / '+fmt(target)+' · reward: +'+reward.toFixed(2)+'% '+rewardType)+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(progress*100)+'%"></div></div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>';
   }).join("");
   return '<details class="milestone-group" data-color-index="'+i+'" '+(i===openIndex?'open':'')+'><summary class="milestone-summary">'+l.name.toUpperCase()+' MILESTONES <span class="milestone-summary-count">'+completed+'/'+milestoneTargets.length+' COMPLETED</span></summary><div class="milestone-items">'+rows+'</div></details>';
  });
