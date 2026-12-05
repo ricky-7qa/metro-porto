@@ -87,7 +87,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .milestone-row:not(.done) .achievement-reward{color:#ff7777}
 .progress-track{height:6px;background:#252d3b;border-radius:8px;overflow:hidden;margin-top:6px}
 .progress-fill{height:100%;background:#71d99a;border-radius:8px}
-.mission-copy,.research-copy,.milestone-copy{min-width:0;flex:1}
+.mission-copy,.research-copy,.milestone-copy{min-width:0;flex:1}.milestone-group{min-width:0;margin-bottom:12px}.milestone-group:last-child{margin-bottom:0}
 .mission-name,.research-name,.milestone-name{font-size:12px;font-weight:850}
 .mission-desc,.research-desc,.milestone-desc{font-size:10px;color:var(--muted);margin-top:3px}
 .small-action{border:1px solid #59647a;background:#283247;color:#f4f6fb;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
@@ -250,7 +250,7 @@ const researchOffers=[
  {id:"chain",name:"Chain Reaction",desc:"+20% color-chain production.",cost:25,resource:1,cashFactor:1,chainFactor:1.2},
  {id:"advanced",name:"Advanced Synthesis",desc:"+35% color-chain production.",cost:50,resource:2,cashFactor:1,chainFactor:1.35}
 ];
-const milestoneTargets=[10,100,1000,10000,100000];
+const milestoneTargets=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000];
 const challengeOffers=[
  {id:"cash_marathon",name:"Cash Marathon",desc:"Earn €1 Oc during this challenge. Cash production is reduced by 50%.",goal:1e27,reward:5,unit:"cash"},
  {id:"chain_builder",name:"Chain Builder",desc:"Gain 10 Purple during this challenge. Color-chain production is reduced by 50%.",goal:10,reward:3,unit:"purple"},
@@ -266,7 +266,7 @@ function sanitizeLoadedState(){
  state.boughtMultipliers=Array.isArray(state.boughtMultipliers)?Array.from(new Set(state.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length))):[];
  state.achievements=Array.isArray(state.achievements)?Array.from(new Set(state.achievements.filter(v=>achievements.some(a=>a.id===v)))):[];
  state.research=Array.isArray(state.research)?Array.from(new Set(state.research.filter(v=>researchOffers.some(a=>a.id===v)))):[];
- state.milestones=Array.isArray(state.milestones)?Array.from(new Set(state.milestones.filter(v=>typeof v==="string"&&/^[0-6]-(10|100|1000|10000|100000)$/.test(v)))):[];
+ state.milestones=Array.isArray(state.milestones)?Array.from(new Set(state.milestones.filter(v=>typeof v==="string"&&/^[0-6]-\\d+$/.test(v)&&milestoneTargets.includes(Number(v.split("-")[1]))))):[];
  state.completedChallenges=Array.isArray(state.completedChallenges)?Array.from(new Set(state.completedChallenges.filter(v=>challengeOffers.some(a=>a.id===v)))):[];
  state.dailyClaims=Array.isArray(state.dailyClaims)?Array.from(new Set(state.dailyClaims.filter(v=>["earn","buy","green"].includes(v)))):[];
  state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
@@ -394,12 +394,14 @@ function buyResearch(id){
  state.research.push(id);state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 function renderMilestones(){
- const items=[];
- levels.forEach((l,i)=>milestoneTargets.forEach(target=>{
-  const id=i+"-"+target,done=state.milestones.includes(id);
-  items.push('<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Unlocked · permanent +0.5% cash production':'Reach '+fmt(target)+' '+l.name+' · reward: +0.5% cash production')+'</div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>');
- }));
- document.getElementById("milestones").innerHTML=items.join("");
+ const groups=levels.map((l,i)=>{
+  const rows=milestoneTargets.map(target=>{
+   const id=i+"-"+target,done=state.milestones.includes(id),progress=Math.min(1,owned[i]/target);
+   return '<div class="milestone-row '+(done?'done':'')+'"><div class="milestone-copy"><div class="milestone-name">'+l.name+' · '+fmt(target)+'</div><div class="milestone-desc">'+(done?'Completed · permanent +0.5% cash production':'Own '+fmt(owned[i])+' / '+fmt(target)+' · reward: +0.5% cash production')+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(progress*100)+'%"></div></div></div><div class="achievement-reward">'+(done?'✓ DONE':'LOCKED')+'</div></div>';
+  }).join("");
+  return '<div class="milestone-group"><div class="fusion-heading">'+l.name.toUpperCase()+' MILESTONES</div>'+rows+'</div>';
+ });
+ document.getElementById("milestones").innerHTML=groups.join("");
 }
 function renderDashboard(){
  const values=(state.history||[]).map(x=>Number(x.rate)||0);
