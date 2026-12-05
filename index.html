@@ -71,7 +71,7 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .feature-desc{font-size:11px;color:var(--muted);margin:5px 0 9px}
 .feature-button{width:100%;border:1px solid #59647a;background:#283247;color:#f4f6fb;border-radius:8px;padding:9px;font-weight:800;cursor:pointer}
 .feature-button:disabled{opacity:.35;cursor:not-allowed}
-.stat-value{font-size:19px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums}
+.stat-value{font-size:19px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums}.global-stats-group{margin-top:14px}.global-stats-group:first-child{margin-top:0}.global-stats-heading{font-size:10px;letter-spacing:.13em;color:#9eabc0;font-weight:900;margin:0 0 8px}.global-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.global-stat-card{min-width:0;background:#0e131d;border:1px solid var(--line);border-radius:10px;padding:11px}.global-stat-label{font-size:10px;color:#aab5c7;font-weight:800}.global-stat-value{font-size:17px;font-weight:950;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.global-stat-note{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.35}.global-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.global-color-record{min-width:0;background:#0e131d;border:1px solid var(--line);border-radius:9px;padding:10px}.global-color-name{font-size:12px;font-weight:900;margin-bottom:6px}.global-color-current,.global-color-best{font-size:10px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.global-color-current b,.global-color-best b{color:#e7edf7}@media(max-width:680px){.global-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.global-stat-card{padding:9px}.global-stat-value{font-size:15px}.global-stat-note{font-size:8px}.global-color-grid{grid-template-columns:1fr}}
 .achievement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;background:#0e131d;border:1px solid var(--line);border-radius:9px;margin-top:7px}
 .achievement.locked{opacity:.48}
 .achievement-name{font-size:12px;font-weight:800}
@@ -165,8 +165,8 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
     <div id="achievements"></div>
   </section>
   <section class="panel-section">
-    <h2 class="section-title">STATISTICS</h2>
-    <div class="panel-grid" id="statistics"></div>
+    <h2 class="section-title">GLOBAL STATISTICS</h2>
+    <div id="statistics"></div>
   </section>
   <section class="panel-section">
     <h2 class="section-title">PRESTIGE</h2>
@@ -574,15 +574,43 @@ function renderAchievements(){
  }).join("");
 }
 function renderStats(){
- const stats=[
- ["Total money earned",moneyFmt(state.totalEarned)],
- ["Total money spent",moneyFmt(state.totalSpent)],
- ["Total purchases",fmt(state.totalPurchases)],
- ["Play time",Math.floor(state.playSeconds/3600)+"h "+Math.floor(state.playSeconds%3600/60)+"m"],
- ["Best production",moneyFmt(state.peakRate)+"/s"],
- ["Current multiplier","x"+globalMultiplier().toFixed(2)]
+ const duration=seconds=>{
+  const total=Math.max(0,Math.floor(seconds||0)),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60);
+  if(days)return days+"d "+hours+"h";
+  if(hours)return hours+"h "+minutes+"m";
+  return minutes+"m";
+ };
+ const ascended=state.colorAscensions.filter(v=>v>=0).length;
+ const groups=[
+  {name:"LIFETIME TOTALS",items:[
+   ["Money earned",moneyFmt(state.totalEarned),"Total cash generated across all runs."],
+   ["Money spent",moneyFmt(state.totalSpent),"Total cash used for purchases and research."],
+   ["Total purchases",fmt(state.totalPurchases),"Includes colors, upgrades and automatic purchases."],
+   ["Prestige points earned",fmt(state.totalPrestigePoints||0),"All Prestige Points earned, including points already spent."]
+  ]},
+  {name:"PROGRESSION RECORDS",items:[
+   ["Achievements",state.achievements.length+" / "+achievements.length,"Achievements unlocked."],
+   ["Milestones",state.milestones.length+" / "+(levels.length*milestoneTargets.length),"Color milestones completed."],
+   ["Challenges",state.completedChallenges.length+" / "+challengeOffers.length,"Special challenges completed."],
+   ["Color Ascensions",ascended+" / "+levels.length,"Permanent color specializations unlocked."]
+  ]},
+  {name:"TIME & PRODUCTION",items:[
+   ["Total playtime",duration(state.playSeconds),"Time spent actively playing."],
+   ["Offline time",duration(state.offlineSeconds),"Time counted by offline progress."],
+   ["Best money production",moneyFmt(state.peakRate)+"/s","Highest cash production recorded."],
+   ["Current multiplier","x"+globalMultiplier().toFixed(2),"Combined production multiplier right now."],
+   ["Current run earnings",moneyFmt(state.runEarned),"Cash generated since the last Prestige."]
+  ]}
  ];
- document.getElementById("statistics").innerHTML=stats.map(s=>'<div class="feature-card"><div class="feature-title">'+s[0]+'</div><div class="stat-value">'+s[1]+'</div></div>').join("");
+ const groupHtml=groups.map(group=>'<div class="global-stats-group"><div class="global-stats-heading">'+group.name+'</div><div class="global-stats-grid">'+group.items.map(item=>'<div class="global-stat-card"><div class="global-stat-label">'+item[0]+'</div><div class="global-stat-value">'+item[1]+'</div><div class="global-stat-note">'+item[2]+'</div></div>').join("")+'</div></div>').join("");
+ const records=levels.map((level,i)=>{
+  const best=(state.milestones||[]).filter(id=>id.startsWith(i+"-")).map(id=>Number(id.split("-")[1])).filter(Number.isFinite);
+  const highest=best.length?Math.max(...best):0;
+  const ascension=state.colorAscensions[i];
+  const specialization=ascension>=0?colorAscensionOptions[ascension].name:"NOT ASCENDED";
+  return '<div class="global-color-record"><div class="global-color-name"><span class="swatch" style="background:'+level.color+'"></span>'+level.name+'</div><div class="global-color-current">Owned: <b>'+fmt(owned[i])+'</b></div><div class="global-color-best">Best milestone: <b>'+(highest?fmt(highest):"—")+'</b></div><div class="global-color-best">Ascension: <b>'+specialization+'</b></div></div>';
+ }).join("");
+ document.getElementById("statistics").innerHTML=groupHtml+'<div class="global-stats-group"><div class="global-stats-heading">COLOR RECORDS</div><div class="global-color-grid">'+records+'</div></div>';
 }
 function renderPrestigeShop(){
  const root=document.getElementById("prestigeShop");
