@@ -879,11 +879,12 @@ function buyUpgrade(i){
 function renderMultipliers(){
  document.getElementById("multipliers").innerHTML=multiplierOffers.map((m,i)=>{
  const bought=state.boughtMultipliers.includes(i),cost=m.cost*(challengeActive("bulk_merger")?1.5:1);
- return '<div class="feature-card"><div class="feature-title">'+m.name+'</div><div class="feature-desc">'+m.desc+'</div><button class="feature-button" data-mult="'+i+'" '+(bought||money<cost?'disabled':'')+'>'+(bought?'PURCHASED':'BUY · '+moneyFmt(cost))+'</button></div>';
+ return '<div class="feature-card"><div class="feature-title">'+m.name+'</div><div class="feature-desc">'+m.desc+'</div><button class="feature-button" data-mult="'+i+'" '+(bought||money<cost||challengeActive("no_rebirth")?'disabled':'')+'>'+(bought?'PURCHASED':'BUY · '+moneyFmt(cost))+'</button></div>';
  }).join("");
  document.querySelectorAll("[data-mult]").forEach(b=>b.addEventListener("click",()=>buyMultiplier(Number(b.dataset.mult))));
 }
 function buyMultiplier(i){
+ if(challengeActive("no_rebirth"))return;
  const m=multiplierOffers[i],cost=m.cost*(challengeActive("bulk_merger")?1.5:1);if(state.boughtMultipliers.includes(i)||money<cost)return;
  money-=cost;state.totalSpent+=cost;state.totalPurchases++;state.dailyPurchases++;state.boughtMultipliers.push(i);render();save();
 }
