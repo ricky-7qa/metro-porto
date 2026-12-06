@@ -428,8 +428,8 @@ const achievements=[
  {id:"singularity",name:"Singularity Pioneer",desc:"Unlock Singularity Research.",category:"Cosmic",check:s=>s.singularityUnlocked},
  {id:"purple1000",name:"Purple Empire",desc:"Own 1,000 Purple.",category:"Cosmic",check:s=>s.owned[6]>=1000},
  ...levels.flatMap((level,i)=>[
-  {id:"color_"+i+"_collector",name:level.name+" Collector",desc:"Reach "+fmt(colorAchievementTargets[i][0])+" "+level.name+" at least once.",category:level.name+" Set",check:s=>(s.colorBestOwned||[])[i]>=colorAchievementTargets[i][0]},
-  {id:"color_"+i+"_specialist",name:level.name+" Specialist",desc:"Reach "+fmt(colorAchievementTargets[i][1])+" "+level.name+" at least once.",category:level.name+" Set",check:s=>(s.colorBestOwned||[])[i]>=colorAchievementTargets[i][1]},
+  {id:"color_"+i+"_collector",name:level.name+" Collector",desc:"Reach "+colorAchievementTargets[i][0]+" "+level.name+" at least once.",category:level.name+" Set",check:s=>(s.colorBestOwned||[])[i]>=colorAchievementTargets[i][0]},
+  {id:"color_"+i+"_specialist",name:level.name+" Specialist",desc:"Reach "+colorAchievementTargets[i][1]+" "+level.name+" at least once.",category:level.name+" Set",check:s=>(s.colorBestOwned||[])[i]>=colorAchievementTargets[i][1]},
   {id:"color_"+i+"_master",name:level.name+" Master",desc:"Complete all 13 "+level.name+" milestones.",category:level.name+" Set",check:s=>(s.milestones||[]).filter(id=>id.startsWith(i+"-")).length>=13}
  ]),
  {id:"wealth_billion",name:"Billionaire",desc:"Generate €1 billion in total.",category:"Wealth",check:s=>s.totalEarned>=1e9},
@@ -540,7 +540,7 @@ const prestigeShopOffers=[
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],purpleBestOwned:0,purpleMilestones:[],purplePurchasedCount:0,colorAscensions:[-1,-1,-1,-1,-1,-1,-1],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,rebirths:0,totalRebirths:0,rebirthResearch:[0,0,0,0,0],rebirthHistory:[],colorBestOwned:[0,0,0,0,0,0,0],colorSynergies:[],artifacts:[],equippedArtifacts:[],artifactShards:0,artifactLevels:{},artifactForgeIntroduced:false,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],autoBuyerEnabled:true,autoBuyerUpgradesEnabled:true,autoBuyerColors:[true,true,true,true,true,true,true],autoBuyerPriority:[0,1,2,3,4,5,6],autoBuyerMode:"upgrades_first",autoBuyerReserve:0,autoBuyerNext:"upgrades",activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],challengeTokens:0,challengeResearch:[0,0,0],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],dailyColorPurchases:[0,0,0,0,0,0,0],dailyUpgradePurchases:0,dailyMilestones:0,dailyPlaySeconds:0,dailyBingoClaimed:[],dailyBingoFullClaimed:false,dailyBingoCompletions:0,lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180,eventColor:-1});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],purpleBestOwned:0,purpleMilestones:[],purplePurchasedCount:0,colorAscensions:[-1,-1,-1,-1,-1,-1,-1],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,rebirths:0,totalRebirths:0,rebirthResearch:[0,0,0,0,0],rebirthHistory:[],colorBestOwned:[0,0,0,0,0,0,0],colorSynergies:[],artifacts:[],equippedArtifacts:[],artifactShards:0,artifactLevels:{},artifactForgeIntroduced:false,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],autoBuyerEnabled:true,autoBuyerUpgradesEnabled:true,autoBuyerColors:[true,true,true,true,true,true,true],autoBuyerPriority:[0,1,2,3,4,5,6],autoBuyerMode:"upgrades_first",autoBuyerReserve:0,autoBuyerNext:"upgrades",activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],challengeTokens:0,challengeRewardClaims:[],challengeResearch:[0,0,0],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],dailyColorPurchases:[0,0,0,0,0,0,0],dailyUpgradePurchases:0,dailyMilestones:0,dailyPlaySeconds:0,dailyBingoClaimed:[],dailyBingoFullClaimed:false,dailyBingoCompletions:0,lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180,eventColor:-1});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
@@ -603,7 +603,7 @@ function sanitizeLoadedState(){
  state.completedChallenges=Array.isArray(state.completedChallenges)?Array.from(new Set(state.completedChallenges.filter(v=>challengeOffers.some(a=>a.id===v)))):[];
  state.dailyClaims=Array.isArray(state.dailyClaims)?Array.from(new Set(state.dailyClaims.filter(v=>["earn","buy","green"].includes(v)))):[];
  state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
- state.challengeTokens=num(state.challengeTokens);state.challengeResearch=arr(state.challengeResearch,3,10).map(Math.floor);
+ state.challengeTokens=num(state.challengeTokens);state.challengeResearch=arr(state.challengeResearch,3,10).map(Math.floor);state.challengeResearch=state.challengeResearch.map((v,i)=>Math.min(v,challengeTokenOffers[i].max));state.challengeRewardClaims=Array.isArray(state.challengeRewardClaims)?Array.from(new Set(state.challengeRewardClaims.filter(v=>challengeOffers.some(ch=>ch.id===v)))):[];
  state.artifactShards=num(state.artifactShards);state.artifactLevels=state.artifactLevels&&typeof state.artifactLevels==="object"?state.artifactLevels:{};artifactDefinitions.forEach(a=>{state.artifactLevels[a.id]=Math.min(3,Math.floor(num(state.artifactLevels[a.id])));});state.artifactForgeIntroduced=!!state.artifactForgeIntroduced;
  state.autoBuyerEnabled=state.autoBuyerEnabled!==false;state.autoBuyerUpgradesEnabled=state.autoBuyerUpgradesEnabled!==false;state.autoBuyerColors=Array.from({length:7},(_,i)=>typeof state.autoBuyerColors?.[i]==="boolean"?state.autoBuyerColors[i]:true);
  const rawPriority=Array.isArray(state.autoBuyerPriority)?state.autoBuyerPriority.filter(v=>Number.isInteger(v)&&v>=0&&v<7):[];state.autoBuyerPriority=[...rawPriority.filter((v,i)=>rawPriority.indexOf(v)===i),...Array.from({length:7},(_,i)=>i).filter(v=>!rawPriority.includes(v))].slice(0,7);
@@ -623,6 +623,7 @@ function sanitizeLoadedState(){
 }
 sanitizeLoadedState();
 if(!state.artifactForgeIntroduced){state.artifactShards+=(state.artifacts||[]).length*2;state.artifactForgeIntroduced=true;}
+(state.completedChallenges||[]).forEach(id=>{if(!state.challengeRewardClaims.includes(id)){const ch=challengeOffers.find(item=>item.id===id);if(ch){state.challengeTokens+=(ch.tokenReward||1);state.artifactShards+=(ch.shardReward||2);state.challengeRewardClaims.push(id);}}});
 money=state.money;owned=state.owned;upgradeLevels=state.upgradeLevels;
 
 const suffixes=["","K","M","B","T","qd","qi","sx","sp","oc","no","dc","ud","dd","td","qad","qid","sxd","spd","ocd","nod","vg","uvg","dvg","tvg","qavg","qivg","sxvg","spvg","ocvg","novg","tg","utg","dtg","ttg","qatg","qitg","sxtg","sptg","octg","notg","qag","qig","sxg","spg","ocg","nog","ce"];
@@ -1235,7 +1236,7 @@ function checkChallenge(){
  if(!state.activeChallenge)return;
  const ch=challengeOffers.find(x=>x.id===state.activeChallenge);if(!ch)return;
  if(challengeProgress(ch)<ch.goal)return;
- state.completedChallenges=state.completedChallenges||[];if(!state.completedChallenges.includes(ch.id)){state.completedChallenges.push(ch.id);state.challengeTokens=(state.challengeTokens||0)+(ch.tokenReward||1);state.artifactShards=(state.artifactShards||0)+(ch.shardReward||2);}
+ state.completedChallenges=state.completedChallenges||[];state.challengeRewardClaims=state.challengeRewardClaims||[];if(!state.completedChallenges.includes(ch.id))state.completedChallenges.push(ch.id);if(!state.challengeRewardClaims.includes(ch.id)){state.challengeTokens=(state.challengeTokens||0)+(ch.tokenReward||1);state.artifactShards=(state.artifactShards||0)+(ch.shardReward||2);state.challengeRewardClaims.push(ch.id);}
  state.prestigePoints+=ch.reward;state.totalPrestigePoints=(state.totalPrestigePoints||0)+ch.reward;state.activeChallenge="";
  restoreChallengeRun();
 }
