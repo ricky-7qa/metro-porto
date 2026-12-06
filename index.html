@@ -294,7 +294,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
       <div class="feature-title" id="rebirthCount">Rebirth Cores: 0</div>
       <div class="feature-desc" id="rebirthBonus">Permanent Rebirth Bonus: +0% to all production.</div>
       <button class="feature-button" id="rebirthButton" disabled>NOT UNLOCKED</button>
-      <div class="feature-desc">Unlock at €1e45 earned in a single run. Every additional 1,000× run earnings grants another Core.</div>
+      <div class="feature-desc">Unlock at " + moneyFmt(1e45) + " earned in a single run. Every additional 1,000× run earnings grants another Core.</div>
     </div>
   </section>
   <section class="panel-section">
@@ -429,7 +429,7 @@ const colorAscensionOptions=[
  {name:"REFINED UPGRADES",desc:"Each upgrade adds 9% production instead of 8%."}
 ];
 const challengeOffers=[
- {id:"cash_marathon",name:"Cash Marathon",desc:"Earn €1 Oc during this challenge. Cash production is reduced by 50%.",goal:1e27,reward:5,unit:"cash"},
+ {id:"cash_marathon",name:"Cash Marathon",desc:"Earn €1 oc during this challenge. Cash production is reduced by 50%.",goal:1e27,reward:5,unit:"cash"},
  {id:"chain_builder",name:"Chain Builder",desc:"Gain 10 Purple during this challenge. Color-chain production is reduced by 50%.",goal:10,reward:3,unit:"purple"},
  {id:"bulk_merger",name:"Bulk Merger",desc:"Make 250 purchases during this challenge. All purchase and upgrade costs are increased by 50%. You start with €15 to afford your first purchase.",goal:250,reward:2,unit:"purchases"}
 ];
@@ -463,14 +463,15 @@ function sanitizeLoadedState(){
 sanitizeLoadedState();
 money=state.money;owned=state.owned;upgradeLevels=state.upgradeLevels;
 
-const suffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud","Dd","Td","Qad","Qid","Sxd","Spd","Ocd","Nod","Vg","Uvg","Dvg","Tvg","Qavg","Qivg","Sxvg","Spvg","Ocvg","Novg","Tg","Utg","Dtg","Ttg","Qatg","Qitg","Sxtg","Sptg","Octg","Notg","Qag","Qig","Sxg","Spg","Ocg","Nog","Ce"];
+const suffixes=["","K","M","B","T","qd","qi","sx","sp","oc","no","dc","ud","dd","td","qad","qid","sxd","spd","ocd","nod","vg","uvg","dvg","tvg","qavg","qivg","sxvg","spvg","ocvg","novg","tg","utg","dtg","ttg","qatg","qitg","sxtg","sptg","octg","notg","qag","qig","sxg","spg","ocg","nog","ce"];
+const superscript=n=>String(n).replace(/[0-9-]/g,c=>({"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"}[c]));
 const fmt=n=>{
  if(!Number.isFinite(n))return "∞";
  if(Math.abs(n)<1)return Number(n.toPrecision(3)).toString();
- if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\.0$/,"");
+ if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\\.0$/,"");
  const group=Math.floor(Math.log10(Math.abs(n))/3);
  if(group<suffixes.length)return (n/Math.pow(1000,group)).toFixed(2)+suffixes[group];
- return n.toExponential(2);
+ return (n/Math.pow(10,group*3)).toPrecision(3)+"×10"+superscript(group*3);
 };
 const moneyFmt=n=>"€"+fmt(n);
 const challengeActive=id=>state.activeChallenge===id;
