@@ -112,21 +112,132 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
 .chart-bar{flex:1;min-width:3px;background:linear-gradient(180deg,#8ce4a4,#397b9a);border-radius:4px 4px 0 0;opacity:.85}
 .chart-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:7px}.fusion-heading{margin:16px 0 7px;font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:850}
 @media(max-width:680px){.mission-row,.research-row,.milestone-row{gap:7px;padding:8px}.small-action{padding:7px 8px;font-size:9px}.mission-name,.research-name,.milestone-name{font-size:11px}.chart-bars{height:115px}.ascension-options{grid-template-columns:1fr}.ascension-option{text-align:left}}
+
+/* MERGE layout refresh */
+:root{--bg:#090d14;--panel:#151c28;--muted:#91a0b5;--text:#f2f6fc;--line:#293548;--accent:#8ce4a4;--accent-blue:#83baff}
+body{background:radial-gradient(ellipse at 50% -24%,#26364a 0,#111a27 32%,#090d14 72%);color:var(--text)}
+.top-header{padding:12px 18px 13px;text-align:left;border-bottom:1px solid #354257;background:rgba(9,14,23,.92);box-shadow:0 8px 26px #0003;position:sticky;top:0;z-index:8;backdrop-filter:blur(16px)}
+.header-inner{width:min(1120px,100%);margin:0 auto;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding-right:58px}
+.brand-lockup{display:flex;align-items:center;gap:11px}
+.brand-mark{width:37px;height:37px;display:grid;place-items:center;border:1px solid #5b7f75;border-radius:12px;background:linear-gradient(145deg,#294b42,#172b2a);color:#c6ffdc;font-size:19px;font-weight:950;box-shadow:inset 0 1px #ffffff18,0 5px 18px #0004}
+.brand-copy{display:flex;flex-direction:column;gap:2px}
+.brand{font-size:13px;font-weight:950;letter-spacing:.28em;color:#e5f1ee;line-height:1.2}
+.brand-caption{font-size:8px;letter-spacing:.18em;color:#8195a9;font-weight:800}
+.economy-summary{text-align:right;min-width:170px}
+.money-caption{font-size:8px;letter-spacing:.17em;font-weight:900;color:#8e9eb3}
+.money{font-size:clamp(23px,3vw,34px);font-weight:950;letter-spacing:-.045em;line-height:1.1;margin:2px 0;font-variant-numeric:tabular-nums}
+.rate{color:#8ce4a4;font-weight:800;font-size:11px}
+.header-actions{top:17px;right:max(18px,calc((100vw - 1120px)/2))}
+.settings-toggle{width:38px;height:38px;border:1px solid #3c4d64;background:#172333;border-radius:12px;color:#dcecff;transition:background .18s,border-color .18s,transform .18s}
+.settings-toggle:hover,.settings-toggle[aria-expanded=true]{background:#24374d;border-color:#7899bd;transform:translateY(-1px)}
+.settings-menu{background:#121c2a;border-color:#40516a;backdrop-filter:blur(18px)}
+main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
+.section-nav{position:sticky;top:82px;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:7px;border:1px solid #29394c;border-radius:16px;background:rgba(13,20,31,.94);box-shadow:0 12px 30px #0004;backdrop-filter:blur(14px)}
+.nav-tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 9px;border:1px solid transparent;border-radius:11px;background:transparent;color:#91a0b5;font-size:10px;font-weight:900;letter-spacing:.09em;cursor:pointer;transition:all .18s}
+.nav-tab:hover{background:#1b2939;color:#e1ebf8}
+.nav-tab.active{border-color:#527f6b;background:linear-gradient(145deg,#1d392f,#172c2a);color:#c7ffdb;box-shadow:inset 0 1px #ffffff12,0 4px 14px #0003}
+.nav-symbol{font-size:16px;line-height:1;color:#9eb0c8}
+.nav-tab.active .nav-symbol{color:#a7f2bd}
+.nav-label{white-space:nowrap}
+.tab-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:23px 2px 13px}
+.tab-kicker{font-size:9px;color:#8ce4a4;font-weight:950;letter-spacing:.2em}
+.tab-heading h1{font-size:clamp(23px,4vw,30px);letter-spacing:-.04em;margin:3px 0 2px;font-weight:950}
+.tab-heading p{margin:0;color:#9caabe;font-size:12px;line-height:1.45}
+.tab-counter{font-variant-numeric:tabular-nums;color:#e0e9f4;font-size:13px;font-weight:900;white-space:nowrap;padding:8px 11px;border:1px solid #33445b;background:#121c29;border-radius:10px}
+.tab-counter span{color:#73849b;font-size:10px}
+.tab-panel{display:none;animation:panelReveal .22s ease both}
+.tab-panel.active{display:block}
+@keyframes panelReveal{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.panel-section{margin-top:15px;border:1px solid #29374a;background:linear-gradient(155deg,rgba(25,34,48,.96),rgba(15,22,32,.98));border-radius:15px;padding:16px;box-shadow:0 8px 24px #0002}
+.tab-panel>.panel-section:first-child{margin-top:0}
+.section-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#c0ccdb;font-size:10px;letter-spacing:.16em;font-weight:950}
+.section-title:before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:2px;background:#8ce4a4;box-shadow:0 0 10px #8ce4a455}
+.level{border-color:#2a384b;background:linear-gradient(120deg,#1b2635,#121a26);box-shadow:0 4px 13px #0002;transition:border-color .15s,transform .15s}
+.level:hover{border-color:#485c75;transform:translateY(-1px)}
+.resource{background:linear-gradient(160deg,#1d2938,#131c29);border-color:#2b3a4d}
+.resource-count{color:#f4f7fc}
+.info{margin-top:14px;background:#111b28;border-color:#2b3d51;color:#9baec3;text-align:left;line-height:1.55}
+.feature-card,.production-card,.global-stat-card,.global-color-record,.achievement,.milestone-group,.ascension-card{box-shadow:0 4px 14px #0002}
+.feature-card,.production-card{border-color:#2b394c;background:linear-gradient(145deg,#111b29,#0d141f)}
+.small-action,.feature-button,.upgrade,.upgrade-max,.buy-max{transition:filter .15s,transform .15s,border-color .15s}
+.small-action:hover:not(:disabled),.feature-button:hover:not(:disabled),.upgrade:hover:not(:disabled),.upgrade-max:hover:not(:disabled),.buy-max:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px)}
+.buy{box-shadow:inset 0 1px #ffffff45,0 3px 9px #0003}
+.progress-track{height:7px;background:#222f40}
+.progress-fill{background:linear-gradient(90deg,#61c98d,#a6f2b5);box-shadow:0 0 10px #71d99a55}
+.milestone-summary{background:#111b29}
+.milestone-group[open]>.milestone-summary{background:#182638}
+.event-banner{box-shadow:0 8px 26px #0004}
+:focus-visible{outline:2px solid #9debb5;outline-offset:3px}
+@media(max-width:680px){
+  .top-header{padding:9px 10px 10px}
+  .header-inner{min-height:49px;padding-right:43px;gap:7px}
+  .brand-lockup{gap:7px}
+  .brand-mark{width:31px;height:31px;border-radius:10px;font-size:16px}
+  .brand{font-size:11px;letter-spacing:.23em}
+  .brand-caption{font-size:7px;letter-spacing:.13em}
+  .economy-summary{min-width:0;max-width:58%;text-align:right}
+  .money-caption{font-size:7px}
+  .money{font-size:clamp(20px,6vw,27px);overflow-wrap:anywhere}
+  .rate{font-size:9px}
+  .header-actions{top:10px;right:9px}
+  .settings-toggle{width:32px;height:32px;border-radius:10px;font-size:19px}
+  .settings-menu{top:39px;min-width:162px}
+  main{padding:12px 9px 30px}
+  .section-nav{top:68px;gap:4px;padding:5px;border-radius:13px}
+  .nav-tab{flex-direction:column;gap:4px;padding:8px 2px 7px;border-radius:9px;font-size:8px;letter-spacing:.035em}
+  .nav-symbol{font-size:14px}
+  .nav-label{font-size:7px}
+  .tab-heading{margin:17px 2px 11px;align-items:center}
+  .tab-heading h1{font-size:23px}
+  .tab-heading p{font-size:10px;max-width:270px}
+  .tab-counter{font-size:11px;padding:7px 8px}
+  .panel-section{padding:11px;margin-top:12px;border-radius:12px}
+  .section-title{font-size:9px;margin-bottom:10px}
+  .info{font-size:10px;padding:10px 11px}
+}
+@media(prefers-reduced-motion:reduce){.tab-panel{animation:none}.nav-tab,.level,.small-action,.feature-button,.upgrade,.upgrade-max,.buy-max{transition:none}}
+
 </style>
 </head>
 <body>
-<header>
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand-lockup">
+      <div class="brand-mark">M</div>
+      <div class="brand-copy"><div class="brand">M E R G E</div><div class="brand-caption">INCREMENTAL EVOLUTION</div></div>
+    </div>
+    <div class="economy-summary">
+      <div class="money-caption">AVAILABLE CASH</div>
+      <div class="money" id="money">€10</div>
+      <div class="rate" id="moneyRate">+€1 / second</div>
+    </div>
+  </div>
   <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsMenu">☰</button><div class="settings-menu" id="settingsMenu"><button class="leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button><button class="copy-stats-menu-button" id="openStats" type="button">◷ &nbsp; PURPLE CALCULATOR</button><button class="refresh-button" id="refreshPage" type="button">↻ &nbsp; REFRESH PAGE</button><button class="reset-button" id="resetProgress" type="button">↺ &nbsp; RESET PROGRESS</button></div></div>
-  <div class="brand">M E R G E</div>
-  <div class="money" id="money">€10</div>
-  <div class="rate" id="moneyRate">+€1 / second</div>
   <div class="event-banner" id="eventBanner"></div>
 </header>
 <div class="stats-overlay" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="stats-dialog"><h2 id="statsTitle">PURPLE TARGET CALCULATOR</h2><p class="stats-help">Enter how many Purple you want to own. The calculator estimates how long it will take at your current production, assuming you buy each Purple as soon as you can afford it.</p><label class="purple-target-label" for="purpleTarget">TARGET PURPLE</label><input class="purple-target-input" id="purpleTarget" type="number" min="0" max="100000" step="1" value="100" inputmode="numeric"><div class="purple-result" id="purpleEstimate" aria-live="polite">Enter a target and calculate.</div><p class="stats-help">Estimate uses your current Blue balance and Purple-to-Blue production. It assumes production multipliers stay constant and excludes future upgrades and random events.</p><div class="stats-actions"><button type="button" id="closeStats">CLOSE</button><button type="button" class="stats-copy" id="calculatePurple">CALCULATE</button></div></div></div>
 <main>
+
+  <nav class="section-nav" role="tablist" aria-label="Game sections">
+    <button class="nav-tab active" id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="panel-play" tabindex="0" data-tab="play" data-title="Play" data-kicker="YOUR EMPIRE" data-description="Build your color chain, collect cash and keep your production growing." data-index="01"><span class="nav-symbol">◈</span><span class="nav-label">PLAY</span></button>
+    <button class="nav-tab" id="tab-upgrades" type="button" role="tab" aria-selected="false" aria-controls="panel-upgrades" tabindex="-1" data-tab="upgrades" data-title="Upgrades" data-kicker="OPTIMIZE" data-description="Invest in research, multipliers and permanent technologies." data-index="02"><span class="nav-symbol">✧</span><span class="nav-label">UPGRADES</span></button>
+    <button class="nav-tab" id="tab-progression" type="button" role="tab" aria-selected="false" aria-controls="panel-progression" tabindex="-1" data-tab="progression" data-title="Progression" data-kicker="LONG-TERM GOALS" data-description="Track milestones, unlock specializations and strengthen your legacy." data-index="03"><span class="nav-symbol">↗</span><span class="nav-label">PROGRESSION</span></button>
+    <button class="nav-tab" id="tab-challenges" type="button" role="tab" aria-selected="false" aria-controls="panel-challenges" tabindex="-1" data-tab="challenges" data-title="Challenges" data-kicker="TEST YOUR STRATEGY" data-description="Take on special runs and earn Prestige Points." data-index="04"><span class="nav-symbol">✦</span><span class="nav-label">CHALLENGES</span></button>
+    <button class="nav-tab" id="tab-stats" type="button" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1" data-tab="stats" data-title="Statistics" data-kicker="YOUR RECORD" data-description="Review your production history and lifetime achievements." data-index="05"><span class="nav-symbol">▥</span><span class="nav-label">STATS</span></button>
+  </nav>
+  <div class="tab-heading">
+    <div>
+      <div class="tab-kicker" id="activeKicker">YOUR EMPIRE</div>
+      <h1 id="activeTitle">Play</h1>
+      <p id="activeDescription">Build your color chain, collect cash and keep your production growing.</p>
+    </div>
+    <div class="tab-counter" id="activeCounter">01 <span>/ 05</span></div>
+  </div>
+  <section class="tab-panel active" id="panel-play" role="tabpanel" aria-labelledby="tab-play" data-tab-panel="play">
   <h2 class="section-title">EVOLUTION LEVELS</h2>
   <div class="levels" id="levels"></div>
   <div class="info">Each level generates the level directly before it every second. Buying a higher level consumes units of the previous level.</div>
+
   <section class="panel-section">
     <h2 class="section-title">PRODUCTION PER SECOND</h2>
     <div class="production-grid" id="productionRates"></div>
@@ -135,10 +246,28 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
     <h2 class="section-title">DAILY MISSIONS</h2>
     <div id="dailyMissions"></div>
   </section>
+  </section>
+  <section class="tab-panel" id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" aria-hidden="true" data-tab-panel="upgrades">
   <section class="panel-section">
     <h2 class="section-title">RESEARCH TREE</h2>
     <div class="panel-grid" id="researchTree"></div>
   </section>
+  <section class="panel-section">
+    <h2 class="section-title">GLOBAL MULTIPLIERS</h2>
+    <div class="panel-grid" id="multipliers"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">PRESTIGE SHOP</h2>
+    <div class="feature-desc">Spend Prestige Points on permanent upgrades. These upgrades survive every Prestige reset.</div>
+    <div id="prestigeShop"></div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">FUSION LAB</h2>
+    <div class="feature-desc">Unlock the Fusion Lab by reaching Purple. Spend Purple to develop permanent technologies that survive Prestige.</div>
+    <div id="fusionLab"></div>
+  </section>
+  </section>
+  <section class="tab-panel" id="panel-progression" role="tabpanel" aria-labelledby="tab-progression" aria-hidden="true" data-tab-panel="progression">
   <section class="panel-section">
     <h2 class="section-title">MILESTONES</h2>
     <div id="milestones"></div>
@@ -154,24 +283,8 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
     <div id="colorAscension"></div>
   </section>
   <section class="panel-section">
-    <h2 class="section-title">PRODUCTION DASHBOARD</h2>
-    <div class="feature-card">
-      <div class="feature-title">Recent cash production</div>
-      <div class="chart-bars" id="dashboardChart"></div>
-      <div class="chart-legend"><span>Older</span><span>Latest</span></div>
-    </div>
-  </section>
-  <section class="panel-section">
-    <h2 class="section-title">GLOBAL MULTIPLIERS</h2>
-    <div class="panel-grid" id="multipliers"></div>
-  </section>
-  <section class="panel-section">
     <h2 class="section-title">ACHIEVEMENTS</h2>
     <div id="achievements"></div>
-  </section>
-  <section class="panel-section">
-    <h2 class="section-title">GLOBAL STATISTICS</h2>
-    <div id="statistics"></div>
   </section>
   <section class="panel-section">
     <h2 class="section-title">PRESTIGE</h2>
@@ -183,20 +296,27 @@ main{width:min(1050px,100%);margin:0 auto;padding:24px 16px 30px}
       <button class="feature-button" id="prestigeButton">PRESTIGE</button>
     </div>
   </section>
-  <section class="panel-section">
-    <h2 class="section-title">PRESTIGE SHOP</h2>
-    <div class="feature-desc">Spend Prestige Points on permanent upgrades. These upgrades survive every Prestige reset.</div>
-    <div id="prestigeShop"></div>
   </section>
-  <section class="panel-section">
-    <h2 class="section-title">FUSION LAB</h2>
-    <div class="feature-desc">Unlock the Fusion Lab by reaching Purple. Spend Purple to develop permanent technologies that survive Prestige.</div>
-    <div id="fusionLab"></div>
-  </section>
+  <section class="tab-panel" id="panel-challenges" role="tabpanel" aria-labelledby="tab-challenges" aria-hidden="true" data-tab-panel="challenges">
   <section class="panel-section">
     <h2 class="section-title">CHALLENGE MODE</h2>
     <div class="feature-desc">Take on special runs with restrictions. Progress is counted from when you start each challenge, and your normal progress is never reset.</div>
     <div id="challengeBoard"></div>
+  </section>
+  </section>
+  <section class="tab-panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" aria-hidden="true" data-tab-panel="stats">
+  <section class="panel-section">
+    <h2 class="section-title">PRODUCTION DASHBOARD</h2>
+    <div class="feature-card">
+      <div class="feature-title">Recent cash production</div>
+      <div class="chart-bars" id="dashboardChart"></div>
+      <div class="chart-legend"><span>Older</span><span>Latest</span></div>
+    </div>
+  </section>
+  <section class="panel-section">
+    <h2 class="section-title">GLOBAL STATISTICS</h2>
+    <div id="statistics"></div>
+  </section>
   </section>
 </main>
 <div class="offline-overlay" id="offlineOverlay">
@@ -770,6 +890,43 @@ function renderPrestige(){
  document.getElementById("prestigeStatus").textContent=state.activeChallenge?"Prestige is unavailable during a challenge. Complete it to return to your normal run.":gain>0?"Ready! Reset this run to gain "+gain+" Prestige Point(s). Each point gives +5% permanent production.":"Earn "+moneyFmt(Math.max(0,1e27-state.runEarned))+" more this run to unlock Prestige. Each Prestige Point gives +5% permanent production.";
  const b=document.getElementById("prestigeButton");b.disabled=!!state.activeChallenge||gain<1;b.textContent=state.activeChallenge?"CHALLENGE ACTIVE":gain>0?"RESET RUN · GAIN "+gain+" POINT(S)":"NOT UNLOCKED";
 }
+
+const gameTabs=[...document.querySelectorAll(".nav-tab")];
+const tabPanels=[...document.querySelectorAll("[data-tab-panel]")];
+function activateGameTab(key,moveFocus=false){
+ const selected=gameTabs.find(button=>button.dataset.tab===key);
+ if(!selected)return;
+ gameTabs.forEach(button=>{
+  const active=button===selected;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+  button.tabIndex=active?0:-1;
+ });
+ tabPanels.forEach(panel=>{
+  const active=panel.dataset.tabPanel===key;
+  panel.classList.toggle("active",active);
+  panel.setAttribute("aria-hidden",String(!active));
+ });
+ document.getElementById("activeKicker").textContent=selected.dataset.kicker;
+ document.getElementById("activeTitle").textContent=selected.dataset.title;
+ document.getElementById("activeDescription").textContent=selected.dataset.description;
+ document.getElementById("activeCounter").innerHTML=selected.dataset.index+' <span>/ 05</span>';
+ if(moveFocus)selected.focus();
+}
+gameTabs.forEach((button,index)=>{
+ button.addEventListener("click",()=>activateGameTab(button.dataset.tab));
+ button.addEventListener("keydown",event=>{
+  let next=index;
+  if(event.key==="ArrowRight")next=(index+1)%gameTabs.length;
+  else if(event.key==="ArrowLeft")next=(index-1+gameTabs.length)%gameTabs.length;
+  else if(event.key==="Home")next=0;
+  else if(event.key==="End")next=gameTabs.length-1;
+  else return;
+  event.preventDefault();
+  activateGameTab(gameTabs[next].dataset.tab,true);
+ });
+});
+
 document.getElementById("prestigeButton").addEventListener("click",prestige);
 const settingsToggle=document.getElementById("settingsToggle"),settingsMenu=document.getElementById("settingsMenu");
 settingsToggle.addEventListener("click",()=>{
