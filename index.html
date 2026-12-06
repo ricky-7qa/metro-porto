@@ -797,6 +797,7 @@ function renderProductionRates(){
  document.getElementById("productionRates").innerHTML=entries.map(item=>'<div class="production-card"><div class="production-label">' + item.name + '</div><div class="production-value">' + (item.money?moneyFmt(item.value):fmt(item.value)) + '<small> / sec</small></div></div>').join("");
 }
 function render(){
+ checkColorSynergies();checkArtifactUnlocks();renderColorSynergies();renderArtifacts();
  renderPurpleMilestones();
  const leaveButton=document.getElementById("leaveChallenge");if(leaveButton)leaveButton.style.display=state.activeChallenge?"inline-block":"none";
  document.getElementById("money").textContent=moneyFmt(money);
