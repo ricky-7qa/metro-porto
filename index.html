@@ -235,6 +235,16 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
  .artifact-card .small-action{padding:7px 5px;font-size:8px}
  .ascension-locked{font-size:9px;line-height:1.4}
 }
+.automation-card,.forge-card,.set-card,.token-card{background:#0e131d;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:8px;min-width:0}
+.automation-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #ffffff0d}.automation-row:first-child{border-top:0}
+.automation-label{font-size:10px;font-weight:850}.automation-note,.forge-note,.set-note{font-size:9px;color:var(--muted);line-height:1.4;margin-top:4px}
+.automation-button,.forge-button,.bingo-line-button{border:1px solid #53627a;background:#202a3a;color:#e8eef8;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:850;cursor:pointer}
+.automation-button:disabled,.forge-button:disabled,.bingo-line-button:disabled{opacity:.35;cursor:not-allowed}
+.automation-color-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.automation-color{display:flex;align-items:center;gap:5px;background:#111925;border:1px solid var(--line);border-radius:8px;padding:7px;min-width:0}.automation-color-name{font-size:9px;font-weight:850;flex:1;min-width:0}.automation-color .automation-button{padding:5px 7px}
+.bingo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bingo-tile{background:#111925;border:1px solid #39465b;border-radius:9px;padding:9px 7px;min-width:0;min-height:91px}.bingo-tile.done{border-color:#477b5c;background:#14251e}.bingo-tile-name{font-size:9px;font-weight:950;letter-spacing:.04em}.bingo-tile-desc{font-size:8px;color:#aab5c7;line-height:1.35;margin-top:5px;min-height:22px}.bingo-tile-percent{font-size:8px;color:#8ce4a4;margin-top:6px;font-weight:850}
+.bingo-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}.bingo-line-row{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#0e131d;border:1px solid var(--line);border-radius:8px;padding:7px}.bingo-line-name{font-size:8px;color:#bbc6d7;font-weight:850}.bingo-balance{font-size:10px;color:#f2d48a;font-weight:900;margin-bottom:8px}
+.forge-effect{font-size:9px;color:#c4d2e5;margin-top:5px}.forge-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}.set-card.unlocked{border-color:#46765c;background:linear-gradient(145deg,#172c28,#101a1c)}.set-progress{font-size:9px;color:#9eabc0;margin-top:5px}.token-balance{font-size:11px;color:#f2d48a;font-weight:900;margin-bottom:9px}
+@media(max-width:680px){.automation-color-list{grid-template-columns:1fr}.bingo-tile{min-height:96px;padding:8px 6px}.bingo-tile-name{font-size:8px}.bingo-tile-desc{font-size:7px}.bingo-lines{grid-template-columns:1fr}.automation-card,.forge-card,.set-card,.token-card{padding:9px}}
 </style>
 
 </head>
@@ -285,6 +295,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     <h2 class="section-title">DAILY MISSIONS</h2>
     <div id="dailyMissions"></div>
   </section>
+  <section class="panel-section"><h2 class="section-title">DAILY BINGO</h2><div class="feature-desc">Complete objectives, claim lines for Challenge Tokens and finish the board for a bonus.</div><div id="dailyBingo"></div></section>
   </section>
   <section class="tab-panel" id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" aria-hidden="true" data-tab-panel="upgrades">
   <section class="panel-section">
@@ -305,6 +316,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     <div class="feature-desc">Unlock the Fusion Lab by reaching Purple. Spend Purple to develop permanent technologies that survive Prestige.</div>
     <div id="fusionLab"></div>
   </section>
+  <section class="panel-section"><h2 class="section-title">AUTO BUYER CONFIGURATION</h2><div class="feature-desc">Choose what gets purchased automatically, set a spending reserve and arrange color priorities.</div><div id="automationSettings"></div></section>
   </section>
   <section class="tab-panel" id="panel-progression" role="tabpanel" aria-labelledby="tab-progression" aria-hidden="true" data-tab-panel="progression">
   <section class="panel-section">
@@ -332,10 +344,12 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     <div class="artifact-slot-line" id="artifactSlots">EQUIPPED · 0 / 3 SLOTS</div>
     <div id="artifactCollection" class="artifact-grid"></div>
   </section>
+  <section class="panel-section"><h2 class="section-title">ARTIFACT FORGE</h2><div class="feature-desc">Spend Artifact Shards to craft up to three permanent upgrades for each collected artifact.</div><div id="artifactForge"></div></section>
   <section class="panel-section">
     <h2 class="section-title">ACHIEVEMENTS</h2>
     <div id="achievements"></div>
   </section>
+  <section class="panel-section"><h2 class="section-title">ACHIEVEMENT SETS</h2><div class="feature-desc">Complete every achievement in a collection to unlock an additional permanent bonus.</div><div id="achievementSets"></div></section>
   <section class="panel-section">
     <h2 class="section-title">REBIRTH</h2>
     <div class="feature-card">
@@ -367,6 +381,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     <div class="feature-desc">Take on special runs with restrictions. Progress is counted from when you start each challenge, and your normal progress is never reset.</div>
     <div id="challengeBoard"></div>
   </section>
+  <section class="panel-section"><h2 class="section-title">CHALLENGE TOKEN RESEARCH</h2><div class="feature-desc">Spend permanent Challenge Tokens on production, cost and offline-progress improvements.</div><div id="challengeTokenShop"></div></section>
   </section>
   <section class="tab-panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" aria-hidden="true" data-tab-panel="stats">
   <section class="panel-section">
@@ -402,16 +417,42 @@ const levels=[
  {name:"Blue",color:"#4c8dff",text:"#081a38"},
  {name:"Purple",color:"#ad70ed",text:"#210d35"}
 ];
+const colorAchievementTargets=[[100,1000],[10,250],[5,100],[3,50],[2,25],[1,10],[1,5]];
 const achievements=[
- {id:"green",name:"First Green",desc:"Buy your first Green.",check:s=>s.owned[1]>=1},
- {id:"rainbow",name:"Color Collector",desc:"Own at least one of every color.",check:s=>s.owned.every(v=>v>=1)},
- {id:"millionaire",name:"Millionaire",desc:"Generate €1,000,000 in total.",check:s=>s.totalEarned>=1000000},
- {id:"purple100",name:"Master Merger",desc:"Own 100 Purple.",check:s=>s.owned[6]>=100},
- {id:"prestige5",name:"Prestige Initiate",desc:"Earn 5 Prestige Points in total.",check:s=>s.totalPrestigePoints>=5},
- {id:"prestige25",name:"Prestige Veteran",desc:"Earn 25 Prestige Points in total.",check:s=>s.totalPrestigePoints>=25},
- {id:"singularity",name:"Singularity Pioneer",desc:"Unlock Singularity Research.",check:s=>s.singularityUnlocked},
- {id:"purple1000",name:"Purple Empire",desc:"Own 1,000 Purple.",check:s=>s.owned[6]>=1000}
+ {id:"green",name:"First Green",desc:"Buy your first Green.",category:"Progression",check:s=>s.owned[1]>=1},
+ {id:"rainbow",name:"Color Collector",desc:"Own at least one of every color.",category:"Collection",check:s=>s.owned.every(v=>v>=1)},
+ {id:"millionaire",name:"Millionaire",desc:"Generate €1,000,000 in total.",category:"Wealth",check:s=>s.totalEarned>=1000000},
+ {id:"purple100",name:"Master Merger",desc:"Own 100 Purple.",category:"Cosmic",check:s=>s.owned[6]>=100},
+ {id:"prestige5",name:"Prestige Initiate",desc:"Earn 5 Prestige Points in total.",category:"Prestige",check:s=>s.totalPrestigePoints>=5},
+ {id:"prestige25",name:"Prestige Veteran",desc:"Earn 25 Prestige Points in total.",category:"Prestige",check:s=>s.totalPrestigePoints>=25},
+ {id:"singularity",name:"Singularity Pioneer",desc:"Unlock Singularity Research.",category:"Cosmic",check:s=>s.singularityUnlocked},
+ {id:"purple1000",name:"Purple Empire",desc:"Own 1,000 Purple.",category:"Cosmic",check:s=>s.owned[6]>=1000},
+ ...levels.flatMap((level,i)=>[
+  {id:"color_"+i+"_collector",name:level.name+" Collector",desc:"Reach "+fmt(colorAchievementTargets[i][0])+" "+level.name+" at least once.",category:level.name+" Set",check:s=>(s.colorBestOwned||[])[i]>=colorAchievementTargets[i][0]},
+  {id:"color_"+i+"_specialist",name:level.name+" Specialist",desc:"Reach "+fmt(colorAchievementTargets[i][1])+" "+level.name+" at least once.",category:level.name+" Set",check:s=>(s.colorBestOwned||[])[i]>=colorAchievementTargets[i][1]},
+  {id:"color_"+i+"_master",name:level.name+" Master",desc:"Complete all 13 "+level.name+" milestones.",category:level.name+" Set",check:s=>(s.milestones||[]).filter(id=>id.startsWith(i+"-")).length>=13}
+ ]),
+ {id:"wealth_billion",name:"Billionaire",desc:"Generate €1 billion in total.",category:"Wealth",check:s=>s.totalEarned>=1e9},
+ {id:"wealth_trillion",name:"Trillionaire",desc:"Generate €1 trillion in total.",category:"Wealth",check:s=>s.totalEarned>=1e12},
+ {id:"rebirth10",name:"Rebirth Collector",desc:"Earn 10 Rebirth Cores in total.",category:"Prestige",check:s=>(s.totalRebirths||0)>=10},
+ {id:"challenge_3",name:"Challenge Explorer",desc:"Complete 3 different challenges.",category:"Challenges",check:s=>(s.completedChallenges||[]).length>=3},
+ {id:"challenge_6",name:"Challenge Specialist",desc:"Complete 6 different challenges.",category:"Challenges",check:s=>(s.completedChallenges||[]).length>=6},
+ {id:"challenge_all",name:"Challenge Legend",desc:"Complete every challenge.",category:"Challenges",check:s=>(s.completedChallenges||[]).length>=challengeOffers.length},
+ {id:"secret_bingo",name:"Bingo Perfection",desc:"Complete and claim a full Daily Bingo board.",category:"Hidden Secrets",secret:true,check:s=>(s.dailyBingoCompletions||0)>=1},
+ {id:"secret_spectrum",name:"Perfect Spectrum",desc:"Own at least 10 of every color at the same time.",category:"Hidden Secrets",secret:true,check:s=>s.owned.every(v=>v>=10)},
+ {id:"secret_artifact",name:"Master Craftsman",desc:"Craft any artifact to Rank 3.",category:"Hidden Secrets",secret:true,check:s=>Object.values(s.artifactLevels||{}).some(v=>v>=3)}
 ];
+const achievementSetDefinitions=[
+ ...levels.map((level,i)=>({id:"color_set_"+i,name:level.name+" Mastery",ids:["color_"+i+"_collector","color_"+i+"_specialist","color_"+i+"_master"],type:"color",index:i,bonus:0.02,desc:"+2% "+level.name+" production"})),
+ {id:"wealth_set",name:"Wealth Collection",ids:["millionaire","wealth_billion","wealth_trillion"],type:"global",bonus:0.02,desc:"+2% global production"},
+ {id:"prestige_set",name:"Prestige Legacy",ids:["prestige5","prestige25","rebirth10"],type:"global",bonus:0.03,desc:"+3% global production"},
+ {id:"challenge_set",name:"Challenge Conqueror",ids:["challenge_3","challenge_6","challenge_all"],type:"global",bonus:0.03,desc:"+3% global production"},
+ {id:"cosmic_set",name:"Cosmic Collection",ids:["singularity","purple100","purple1000"],type:"global",bonus:0.02,desc:"+2% global production"},
+ {id:"secret_set",name:"Hidden Secrets",ids:["secret_bingo","secret_spectrum","secret_artifact"],type:"global",bonus:0.05,desc:"+5% global production"}
+];
+const achievementSetComplete=set=>set.ids.every(id=>(state.achievements||[]).includes(id));
+const achievementSetGlobalBonus=()=>1+achievementSetDefinitions.filter(set=>set.type==="global"&&achievementSetComplete(set)).reduce((sum,set)=>sum+set.bonus,0);
+const achievementSetColorBonus=index=>1+(achievementSetDefinitions.some(set=>set.type==="color"&&set.index===index&&achievementSetComplete(set))?0.02:0);
 const multiplierOffers=[
  {name:"Production Boost I",desc:"Increase cash production by 50%.",factor:1.5,cost:20000},
  {name:"Production Boost II",desc:"Double cash production.",factor:2,cost:250000},
@@ -493,13 +534,13 @@ const purpleSynthesisMaxLevel=()=>purpleMilestoneUnlocked(100000)?7:purpleMilest
 const purpleMilestoneBonus=type=>1+purpleMilestoneRewards.filter(r=>r.type===type&&purpleMilestoneUnlocked(r.target)).reduce((sum,r)=>sum+r.bonus,0);
 const purpleMilestoneDiscount=()=>purpleMilestoneRewards.filter(r=>r.type==="discount"&&purpleMilestoneUnlocked(r.target)).reduce((sum,r)=>sum+r.bonus,0);
 const purpleAscensionBonus=()=>purpleMilestoneUnlocked(1000000)?2:1;
-const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0)*purpleMilestoneBonus("synthesis")*purpleAscensionBonus()*colorAscensionProductionBonus(6)*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*(1+rebirthResearchLevel("global")*0.015)*rebirthMilestoneMultiplier("global")*purpleMilestoneBonus("global")*(1+artifactBonus("global"))*(1+artifactBonus("purple"))*synergyMultiplier("purple")*eventBoostFor(6);
+const purpleSynthesisRate=()=>state.activeChallenge?0:(purpleSynthesisRates[state.fusionLevels[7]||0]||0)*purpleMilestoneBonus("synthesis")*purpleAscensionBonus()*colorAscensionProductionBonus(6)*achievementSetColorBonus(6)*achievementBonus()*achievementSetGlobalBonus()*(1+challengeTokenResearchLevel("global")*0.02)*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*(1+rebirthResearchLevel("global")*0.015)*rebirthMilestoneMultiplier("global")*purpleMilestoneBonus("global")*(1+artifactBonus("global"))*(1+artifactBonus("purple"))*synergyMultiplier("purple")*eventBoostFor(6);
 const prestigeShopOffers=[
  {name:"Cash Core",desc:"+10% cash production per level.",max:10,baseCost:1,costStep:1},
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],purpleBestOwned:0,purpleMilestones:[],purplePurchasedCount:0,colorAscensions:[-1,-1,-1,-1,-1,-1,-1],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,rebirths:0,totalRebirths:0,rebirthResearch:[0,0,0,0,0],rebirthHistory:[],colorBestOwned:[0,0,0,0,0,0,0],colorSynergies:[],artifacts:[],equippedArtifacts:[],prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180,eventColor:-1});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],purpleBestOwned:0,purpleMilestones:[],purplePurchasedCount:0,colorAscensions:[-1,-1,-1,-1,-1,-1,-1],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,rebirths:0,totalRebirths:0,rebirthResearch:[0,0,0,0,0],rebirthHistory:[],colorBestOwned:[0,0,0,0,0,0,0],colorSynergies:[],artifacts:[],equippedArtifacts:[],artifactShards:0,artifactLevels:{},artifactForgeIntroduced:false,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],autoBuyerEnabled:true,autoBuyerUpgradesEnabled:true,autoBuyerColors:[true,true,true,true,true,true,true],autoBuyerPriority:[0,1,2,3,4,5,6],autoBuyerMode:"upgrades_first",autoBuyerReserve:0,autoBuyerNext:"upgrades",activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],challengeTokens:0,challengeResearch:[0,0,0],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],dailyColorPurchases:[0,0,0,0,0,0,0],dailyUpgradePurchases:0,dailyMilestones:0,dailyPlaySeconds:0,dailyBingoClaimed:[],dailyBingoFullClaimed:false,dailyBingoCompletions:0,lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180,eventColor:-1});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
@@ -525,15 +566,21 @@ const colorAscensionOptions=[
  {name:"REFINED UPGRADES",desc:"Each upgrade adds 9% production instead of 8%."}
 ];
 const challengeOffers=[
- {id:"cash_marathon",name:"Cash Marathon",desc:"Earn €1 oc during this challenge. Cash production is reduced by 50%.",goal:1e27,reward:5,unit:"cash"},
- {id:"chain_builder",name:"Chain Builder",desc:"Gain 10 Purple during this challenge. Color-chain production is reduced by 50%.",goal:10,reward:3,unit:"purple"},
- {id:"bulk_merger",name:"Bulk Merger",desc:"Make 250 purchases during this challenge. All color and production-upgrade costs are increased by 50%. You start with €15.",goal:250,reward:2,unit:"purchases"},
- {id:"slow_start",name:"Slow Start",desc:"Begin with €2 and one White. Earn €1B in this run.",goal:1e9,reward:3,unit:"cash"},
- {id:"expensive_evolution",name:"Expensive Evolution",desc:"Color and production-upgrade costs are doubled. Earn €1T in this run.",goal:1e12,reward:4,unit:"cash"},
- {id:"color_lock",name:"Color Lock",desc:"Purple purchases are disabled. Earn €1qd without using Purple.",goal:1e15,reward:4,unit:"cash"},
- {id:"production_frenzy",name:"Production Frenzy",desc:"Production is doubled, but color and upgrade costs are tripled. Earn €1qi.",goal:1e18,reward:4,unit:"cash"},
- {id:"no_rebirth",name:"No Rebirth",desc:"Production upgrades are disabled. Reach 25 Purple without Prestige or Rebirth.",goal:25,reward:5,unit:"purple"}
+ {id:"cash_marathon",name:"Cash Marathon",desc:"Earn €1 oc during this challenge. Cash production is reduced by 50%.",goal:1e27,reward:5,tokenReward:2,shardReward:2,unit:"cash"},
+ {id:"chain_builder",name:"Chain Builder",desc:"Gain 10 Purple during this challenge. Color-chain production is reduced by 50%.",goal:10,reward:3,tokenReward:2,shardReward:2,unit:"purple"},
+ {id:"bulk_merger",name:"Bulk Merger",desc:"Make 250 purchases during this challenge. All color and production-upgrade costs are increased by 50%. You start with €15.",goal:250,reward:2,tokenReward:1,shardReward:2,unit:"purchases"},
+ {id:"slow_start",name:"Slow Start",desc:"Begin with €2 and one White. Earn €1B in this run.",goal:1e9,reward:3,tokenReward:1,shardReward:2,unit:"cash"},
+ {id:"expensive_evolution",name:"Expensive Evolution",desc:"Color and production-upgrade costs are doubled. Earn €1T in this run.",goal:1e12,reward:4,tokenReward:2,shardReward:2,unit:"cash"},
+ {id:"color_lock",name:"Color Lock",desc:"Purple purchases are disabled. Earn €1qd without using Purple.",goal:1e15,reward:4,tokenReward:2,shardReward:2,unit:"cash"},
+ {id:"production_frenzy",name:"Production Frenzy",desc:"Production is doubled, but color and upgrade costs are tripled. Earn €1qi.",goal:1e18,reward:4,tokenReward:3,shardReward:3,unit:"cash"},
+ {id:"no_rebirth",name:"No Rebirth",desc:"Production upgrades are disabled. Reach 25 Purple without Prestige or Rebirth.",goal:25,reward:5,tokenReward:3,shardReward:3,unit:"purple"}
 ];
+const challengeTokenOffers=[
+ {id:"global",name:"Production Blueprint",desc:"+2% global production per level.",type:"global",max:10,baseCost:2,growth:1.7},
+ {id:"discount",name:"Efficient Logistics",desc:"Reduce color and production-upgrade costs by 1% per level.",type:"discount",max:10,baseCost:2,growth:1.7},
+ {id:"offline",name:"Chrono Beacon",desc:"+30 minutes of offline progress per level.",type:"offline",max:6,baseCost:3,growth:2}
+];
+
 
 
 function sanitizeLoadedState(){
@@ -556,6 +603,12 @@ function sanitizeLoadedState(){
  state.completedChallenges=Array.isArray(state.completedChallenges)?Array.from(new Set(state.completedChallenges.filter(v=>challengeOffers.some(a=>a.id===v)))):[];
  state.dailyClaims=Array.isArray(state.dailyClaims)?Array.from(new Set(state.dailyClaims.filter(v=>["earn","buy","green"].includes(v)))):[];
  state.dailyDate=typeof state.dailyDate==="string"?state.dailyDate:"";state.dailyEarned=num(state.dailyEarned);state.dailyPurchases=num(state.dailyPurchases);
+ state.challengeTokens=num(state.challengeTokens);state.challengeResearch=arr(state.challengeResearch,3,10).map(Math.floor);
+ state.artifactShards=num(state.artifactShards);state.artifactLevels=state.artifactLevels&&typeof state.artifactLevels==="object"?state.artifactLevels:{};artifactDefinitions.forEach(a=>{state.artifactLevels[a.id]=Math.min(3,Math.floor(num(state.artifactLevels[a.id])));});state.artifactForgeIntroduced=!!state.artifactForgeIntroduced;
+ state.autoBuyerEnabled=state.autoBuyerEnabled!==false;state.autoBuyerUpgradesEnabled=state.autoBuyerUpgradesEnabled!==false;state.autoBuyerColors=Array.from({length:7},(_,i)=>typeof state.autoBuyerColors?.[i]==="boolean"?state.autoBuyerColors[i]:true);
+ const rawPriority=Array.isArray(state.autoBuyerPriority)?state.autoBuyerPriority.filter(v=>Number.isInteger(v)&&v>=0&&v<7):[];state.autoBuyerPriority=[...rawPriority.filter((v,i)=>rawPriority.indexOf(v)===i),...Array.from({length:7},(_,i)=>i).filter(v=>!rawPriority.includes(v))].slice(0,7);
+ state.autoBuyerMode=["upgrades_first","colors_first","balanced"].includes(state.autoBuyerMode)?state.autoBuyerMode:"upgrades_first";state.autoBuyerReserve=[0,0.1,0.25,0.5].includes(Number(state.autoBuyerReserve))?Number(state.autoBuyerReserve):0;state.autoBuyerNext=state.autoBuyerNext==="colors"?"colors":"upgrades";
+ state.dailyColorPurchases=arr(state.dailyColorPurchases,7);state.dailyUpgradePurchases=num(state.dailyUpgradePurchases);state.dailyMilestones=num(state.dailyMilestones);state.dailyPlaySeconds=num(state.dailyPlaySeconds);state.dailyBingoClaimed=Array.isArray(state.dailyBingoClaimed)?Array.from(new Set(state.dailyBingoClaimed.filter(v=>["r0","r1","r2","c0","c1","c2","d0","d1"].includes(v)))):[];state.dailyBingoFullClaimed=!!state.dailyBingoFullClaimed;state.dailyBingoCompletions=num(state.dailyBingoCompletions);
  state.runEarned=num(state.runEarned);state.totalEarned=num(state.totalEarned);state.totalSpent=num(state.totalSpent);state.totalPurchases=num(state.totalPurchases);
  state.playSeconds=num(state.playSeconds);state.peakRate=num(state.peakRate);state.offlineSeconds=num(state.offlineSeconds);state.lastSaveAt=num(state.lastSaveAt);
  state.challengeCashEarned=num(state.challengeCashEarned,state.activeChallenge?Math.max(0,state.runEarned-num(state.challengeStartEarned)):0);state.challengePurpleEarned=num(state.challengePurpleEarned,state.activeChallenge?Math.max(0,state.owned[6]-num(state.challengeStartPurple)):0);
@@ -569,6 +622,7 @@ function sanitizeLoadedState(){
  if(!challengeOffers.some(a=>a.id===state.activeChallenge)||!state.challengeSavedRun){if(state.challengeSavedRun)restoreChallengeRun();state.activeChallenge="";state.challengeSavedRun=null;}
 }
 sanitizeLoadedState();
+if(!state.artifactForgeIntroduced){state.artifactShards+=(state.artifacts||[]).length*2;state.artifactForgeIntroduced=true;}
 money=state.money;owned=state.owned;upgradeLevels=state.upgradeLevels;
 
 const suffixes=["","K","M","B","T","qd","qi","sx","sp","oc","no","dc","ud","dd","td","qad","qid","sxd","spd","ocd","nod","vg","uvg","dvg","tvg","qavg","qivg","sxvg","spvg","ocvg","novg","tg","utg","dtg","ttg","qatg","qitg","sxtg","sptg","octg","notg","qag","qig","sxg","spg","ocg","nog","ce"];
@@ -587,12 +641,14 @@ const eventDiscount=()=>state.activeEvent==="discount"?0.7:1;
 const eventBoostFor=color=>state.activeEvent==="boost"&&state.eventColor===color?3:1;
 
 const rebirthResearchLevel=type=>{const index=rebirthResearchOffers.findIndex(o=>o.type===type);return index<0?0:(state.rebirthResearch?.[index]||0);};
+const challengeTokenResearchLevel=type=>{const index=challengeTokenOffers.findIndex(o=>o.type===type);return index<0?0:(state.challengeResearch?.[index]||0);};
+const purchaseCostMultiplier=()=>Math.max(0.65,1-rebirthResearchLevel("discount")*0.015-artifactBonus("discount")-challengeTokenResearchLevel("discount")*0.01);
 const rebirthMilestoneMultiplier=type=>1+rebirthMilestoneRewards.reduce((sum,r)=>sum+(r.type===type&&state.totalRebirths>=r.target?r.bonus:0),0);
-const artifactBonus=type=>(state.equippedArtifacts||[]).reduce((sum,id)=>{const a=artifactDefinitions.find(x=>x.id===id);return sum+(a&&a.type===type?a.bonus:0);},0);
+const artifactBonus=type=>(state.equippedArtifacts||[]).reduce((sum,id)=>{const a=artifactDefinitions.find(x=>x.id===id),level=state.artifactLevels?.[id]||0;if(!a||a.type!==type)return sum;return sum+(type==="offline"?a.bonus+level*3600:a.bonus*(1+level*0.5));},0);
 const synergyMultiplier=type=>1+colorSynergyOffers.reduce((sum,o)=>sum+(o.type===type&&(state.colorSynergies||[]).includes(o.id)?o.bonus:0),0);
 const challengeCostMultiplier=()=>challengeActive("bulk_merger")?1.5:challengeActive("expensive_evolution")?2:challengeActive("production_frenzy")?3:1;
 const challengeProductionMultiplier=()=>challengeActive("production_frenzy")?2:1;
-const costFor=i=>10*Math.pow(1.15,i)*Math.pow(i===6?1.12:1.18,i===6?state.purplePurchasedCount:owned[i])*(state.colorAscensions[i]===1?0.9:1)*(i===6?Math.max(0.1,1-purpleMilestoneDiscount()):1)*Math.max(0.85,1-rebirthResearchLevel("discount")*0.015-artifactBonus("discount"))*challengeCostMultiplier()*eventDiscount();
+const costFor=i=>10*Math.pow(1.15,i)*Math.pow(i===6?1.12:1.18,i===6?state.purplePurchasedCount:owned[i])*(state.colorAscensions[i]===1?0.9:1)*(i===6?Math.max(0.1,1-purpleMilestoneDiscount()):1)*purchaseCostMultiplier()*challengeCostMultiplier()*eventDiscount();
 function maxBuyFor(i){
  const available=i===0?money:owned[i-1];
  const firstCost=costFor(i),growth=i===6?0.12:0.18,factor=1+growth;
@@ -614,25 +670,25 @@ function maxUpgradeFor(i){
  while(firstCost*Math.pow(ratio,count)<=available-total+1e-7){total+=firstCost*Math.pow(ratio,count);count++;}
  return {count,total};
 }
-const upgradeCostFor=i=>(i===0?35:15)*Math.pow(1.9,upgradeLevels[i])*Math.max(0.85,1-rebirthResearchLevel("discount")*0.015-artifactBonus("discount"))*challengeCostMultiplier()*eventDiscount();
+const upgradeCostFor=i=>(i===0?35:15)*Math.pow(1.9,upgradeLevels[i])*purchaseCostMultiplier()*challengeCostMultiplier()*eventDiscount();
 const productionMultiplier=i=>1+upgradeLevels[i]*(state.colorAscensions[i]===2?0.09:0.08);
 const colorAscensionProductionBonus=i=>state.colorAscensions[i]===0?1.1:1;
 const achievementBonus=()=>1+state.achievements.length*0.01;
-const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*(1+rebirthResearchLevel("global")*0.015)*rebirthMilestoneMultiplier("global")*purpleMilestoneBonus("global")*(1+artifactBonus("global"))*Math.pow(1.1,state.prestigeShopLevels[0]||0)*Math.pow(1.03,state.fusionLevels[0]||0);
+const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*achievementSetGlobalBonus()*(1+challengeTokenResearchLevel("global")*0.02)*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*(1+rebirthResearchLevel("global")*0.015)*rebirthMilestoneMultiplier("global")*purpleMilestoneBonus("global")*(1+artifactBonus("global"))*Math.pow(1.1,state.prestigeShopLevels[0]||0)*Math.pow(1.03,state.fusionLevels[0]||0);
 const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
 const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
 const milestoneRewardPercent=index=>0.005+index*0.0005;
 const milestoneBonusFor=colorIndex=>1+milestoneTargets.reduce((sum,target,index)=>sum+(state.milestones.includes(colorIndex+"-"+target)?milestoneRewardPercent(index):0),0)+(milestoneTargets.every(target=>state.milestones.includes(colorIndex+"-"+target))?0.02:0);
 const milestoneCashBonus=()=>milestoneBonusFor(0);
 const eventCash=()=> (state.activeEvent==="cash"?2:1)*eventBoostFor(0);
-const currentRate=()=>owned[0]*productionMultiplier(0)*colorAscensionProductionBonus(0)*globalMultiplier()*(1+rebirthResearchLevel("cash")*0.03)*rebirthMilestoneMultiplier("cash")*(1+artifactBonus("cash"))*synergyMultiplier("cash")*researchCash()*milestoneCashBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*challengeProductionMultiplier()*(challengeActive("cash_marathon")?0.5:1);
-const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*(1+rebirthResearchLevel("global")*0.015)*rebirthMilestoneMultiplier("global")*purpleMilestoneBonus("global")*(1+artifactBonus("global"))*Math.pow(1.03,state.fusionLevels[0]||0);
-const chainRate=i=>productionMultiplier(i)*colorAscensionProductionBonus(i)*(i===6?purpleMilestoneBonus("production")*purpleAscensionBonus()*rebirthMilestoneMultiplier("purple")*(1+artifactBonus("purple"))*synergyMultiplier("purple"):1)*(i===3||i===4?synergyMultiplier("pair"):1)*globalChainMultiplier()*(1+rebirthResearchLevel("chain")*0.03)*rebirthMilestoneMultiplier("chain")*(1+artifactBonus("chain"))*synergyMultiplier("chain")*researchChain()*milestoneBonusFor(i)*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*eventBoostFor(i-1)*challengeProductionMultiplier()*(challengeActive("chain_builder")?0.5:1);
-const offlineCapSeconds=()=>28800+(state.prestigeShopLevels[2]||0)*7200+(state.fusionLevels[5]||0)*3600+rebirthResearchLevel("offline")*3600+artifactBonus("offline");
+const currentRate=()=>owned[0]*productionMultiplier(0)*colorAscensionProductionBonus(0)*achievementSetColorBonus(0)*globalMultiplier()*(1+rebirthResearchLevel("cash")*0.03)*rebirthMilestoneMultiplier("cash")*(1+artifactBonus("cash"))*synergyMultiplier("cash")*researchCash()*milestoneCashBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*challengeProductionMultiplier()*(challengeActive("cash_marathon")?0.5:1);
+const globalChainMultiplier=()=>achievementBonus()*achievementSetGlobalBonus()*(1+challengeTokenResearchLevel("global")*0.02)*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*(1+rebirthResearchLevel("global")*0.015)*rebirthMilestoneMultiplier("global")*purpleMilestoneBonus("global")*(1+artifactBonus("global"))*Math.pow(1.03,state.fusionLevels[0]||0);
+const chainRate=i=>productionMultiplier(i)*colorAscensionProductionBonus(i)*achievementSetColorBonus(i)*(i===6?purpleMilestoneBonus("production")*purpleAscensionBonus()*rebirthMilestoneMultiplier("purple")*(1+artifactBonus("purple"))*synergyMultiplier("purple"):1)*(i===3||i===4?synergyMultiplier("pair"):1)*globalChainMultiplier()*(1+rebirthResearchLevel("chain")*0.03)*rebirthMilestoneMultiplier("chain")*(1+artifactBonus("chain"))*synergyMultiplier("chain")*researchChain()*milestoneBonusFor(i)*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*eventBoostFor(i-1)*challengeProductionMultiplier()*(challengeActive("chain_builder")?0.5:1);
+const offlineCapSeconds=()=>28800+(state.prestigeShopLevels[2]||0)*7200+(state.fusionLevels[5]||0)*3600+rebirthResearchLevel("offline")*3600+challengeTokenResearchLevel("offline")*1800+artifactBonus("offline");
 function checkSingularityUnlock(){if(!state.activeChallenge&&owned[6]>=100)state.singularityUnlocked=true;}
 
 function ensureDailyDate(at=Date.now()){
- const today=dailyKey(at);if(state.dailyDate!==today){state.dailyDate=today;state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];}
+ const today=dailyKey(at);if(state.dailyDate!==today){state.dailyDate=today;state.dailyEarned=0;state.dailyPurchases=0;state.dailyClaims=[];state.dailyColorPurchases=[0,0,0,0,0,0,0];state.dailyUpgradePurchases=0;state.dailyMilestones=0;state.dailyPlaySeconds=0;state.dailyBingoClaimed=[];state.dailyBingoFullClaimed=false;}
 }
 function startGoldenEvent(){
  const events=["cash","chain","discount","boost","jackpot"];
@@ -654,7 +710,7 @@ function advanceOneSecond(countPlay,at=Date.now()){
  ensureDailyDate(at);advanceEventClock();
  const cash=currentRate();money+=cash;state.runEarned+=cash;state.totalEarned+=cash;state.dailyEarned+=cash;
  if(state.activeChallenge)state.challengeCashEarned=(state.challengeCashEarned||0)+cash;
- if(countPlay)state.playSeconds++;
+ if(countPlay){state.playSeconds++;state.dailyPlaySeconds=(state.dailyPlaySeconds||0)+1;}
  const before=owned.slice();for(let i=1;i<levels.length;i++)owned[i-1]+=before[i]*chainRate(i);
  owned[6]+=purpleSynthesisRate();
  checkPurpleMilestones();
@@ -680,7 +736,7 @@ function checkColorSynergies(){
 function checkArtifactUnlocks(){
  if(state.activeChallenge)return;
  let changed=false;
- artifactDefinitions.forEach(a=>{if(!state.artifacts.includes(a.id)&&a.unlock(state)){state.artifacts.push(a.id);changed=true;}});
+ artifactDefinitions.forEach(a=>{if(!state.artifacts.includes(a.id)&&a.unlock(state)){state.artifacts.push(a.id);const shardReward={COMMON:2,RARE:3,EPIC:4,LEGENDARY:5}[a.rarity]||2;state.artifactShards=(state.artifactShards||0)+shardReward;changed=true;}});
  if(changed)save();
 }
 function checkPurpleMilestones(){
@@ -694,7 +750,7 @@ function checkMilestones(){
  let changed=false;
  levels.forEach((level,i)=>milestoneTargets.forEach(target=>{
    const id=i+"-"+target;
-   if(owned[i]>=target&&!state.milestones.includes(id)){state.milestones.push(id);changed=true;}
+   if(owned[i]>=target&&!state.milestones.includes(id)){state.milestones.push(id);state.dailyMilestones=(state.dailyMilestones||0)+1;changed=true;}
  }));
  if(changed)save();
 }
@@ -709,6 +765,42 @@ function renderDailyMissions(){
   return '<div class="mission-row '+(done?'done':'')+'"><div class="mission-copy"><div class="mission-name">'+m.name+'</div><div class="mission-desc">'+m.desc+' · '+Math.floor(m.progress*100)+'%</div><div class="progress-track"><div class="progress-fill" style="width:'+(m.progress*100)+'%"></div></div></div><button class="small-action" data-claim="'+m.id+'" '+(!done||claimed||state.activeChallenge?'disabled':'')+'>'+(claimed?'CLAIMED':'CLAIM · '+moneyFmt(m.reward))+'</button></div>';
  }).join("");
  document.querySelectorAll("[data-claim]").forEach(b=>b.addEventListener("click",()=>claimMission(b.dataset.claim)));
+}
+const dailyBingoObjectives=[
+ {id:"cash",name:"CASH FLOW",desc:"Earn €10,000 today.",progress:()=>Math.min(1,(state.dailyEarned||0)/10000)},
+ {id:"purchases",name:"BUSY MERGER",desc:"Make 25 purchases today.",progress:()=>Math.min(1,(state.dailyPurchases||0)/25)},
+ {id:"white",name:"WHITE WAVE",desc:"Buy 25 White today.",progress:()=>Math.min(1,(state.dailyColorPurchases?.[0]||0)/25)},
+ {id:"green",name:"GREEN GROWTH",desc:"Buy 10 Green today.",progress:()=>Math.min(1,(state.dailyColorPurchases?.[1]||0)/10)},
+ {id:"yellow",name:"YELLOW RUSH",desc:"Buy 5 Yellow today.",progress:()=>Math.min(1,(state.dailyColorPurchases?.[2]||0)/5)},
+ {id:"upgrades",name:"UPGRADE DRIVE",desc:"Buy 10 production upgrades today.",progress:()=>Math.min(1,(state.dailyUpgradePurchases||0)/10)},
+ {id:"missions",name:"MISSION CONTROL",desc:"Claim 2 Daily Missions today.",progress:()=>Math.min(1,(state.dailyClaims||[]).length/2)},
+ {id:"milestones",name:"MILESTONE HUNTER",desc:"Unlock 1 color milestone today.",progress:()=>Math.min(1,(state.dailyMilestones||0)/1)},
+ {id:"playtime",name:"STAY ACTIVE",desc:"Play for 5 minutes today.",progress:()=>Math.min(1,(state.dailyPlaySeconds||0)/300)}
+];
+const dailyBingoLines=[
+ {id:"r0",name:"TOP ROW",cells:[0,1,2]},{id:"r1",name:"MIDDLE ROW",cells:[3,4,5]},{id:"r2",name:"BOTTOM ROW",cells:[6,7,8]},
+ {id:"c0",name:"LEFT COLUMN",cells:[0,3,6]},{id:"c1",name:"MIDDLE COLUMN",cells:[1,4,7]},{id:"c2",name:"RIGHT COLUMN",cells:[2,5,8]},
+ {id:"d0",name:"DIAGONAL ↘",cells:[0,4,8]},{id:"d1",name:"DIAGONAL ↙",cells:[2,4,6]}
+];
+function renderDailyBingo(){
+ const root=document.getElementById("dailyBingo");
+ const tiles=dailyBingoObjectives.map(o=>{const progress=o.progress(),done=progress>=1;return '<div class="bingo-tile '+(done?'done':'')+'"><div class="bingo-tile-name">'+(done?'✓ ':'')+o.name+'</div><div class="bingo-tile-desc">'+o.desc+'</div><div class="bingo-tile-percent">'+Math.floor(progress*100)+'%</div><div class="progress-track"><div class="progress-fill" style="width:'+(progress*100)+'%"></div></div></div>';});
+ const lines=dailyBingoLines.map(line=>{const done=line.cells.every(i=>dailyBingoObjectives[i].progress()>=1),claimed=(state.dailyBingoClaimed||[]).includes(line.id);return '<div class="bingo-line-row"><span class="bingo-line-name">'+line.name+'</span><button class="bingo-line-button" data-bingo-line="'+line.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'CLAIMED':done?'CLAIM · +1 TOKEN':'IN PROGRESS')+'</button></div>';}).join("");
+ const full=dailyBingoObjectives.every(o=>o.progress()>=1),fullClaimed=!!state.dailyBingoFullClaimed;
+ root.innerHTML='<div class="bingo-grid">'+tiles.join("")+'</div><div class="feature-desc" style="margin-top:9px">Claim each completed row, column or diagonal. Each line gives 1 Challenge Token and 1 Artifact Shard.</div><div class="bingo-lines">'+lines+'</div><div class="mission-row '+(full?'done':'')+'"><div class="mission-copy"><div class="mission-name">PERFECT BINGO</div><div class="mission-desc">'+(full?'Full board completed · bonus reward available':'Complete all 9 objectives for a full-board bonus')+'</div></div><button class="small-action" id="claimBingoFull" '+(!full||fullClaimed?'disabled':'')+'>'+(fullClaimed?'CLAIMED':full?'CLAIM · +3 TOKENS +5 SHARDS':'IN PROGRESS')+'</button></div>';
+ root.querySelectorAll("[data-bingo-line]").forEach(b=>b.addEventListener("click",()=>claimBingoLine(b.dataset.bingoLine)));
+ const fullButton=document.getElementById("claimBingoFull");if(fullButton)fullButton.addEventListener("click",claimBingoFull);
+}
+function claimBingoLine(id){
+ const line=dailyBingoLines.find(x=>x.id===id);if(!line||(state.dailyBingoClaimed||[]).includes(id))return;
+ if(!line.cells.every(i=>dailyBingoObjectives[i].progress()>=1))return;
+ state.dailyBingoClaimed.push(id);state.challengeTokens=(state.challengeTokens||0)+1;state.artifactShards=(state.artifactShards||0)+1;
+ render();save();
+}
+function claimBingoFull(){
+ if(state.dailyBingoFullClaimed||!dailyBingoObjectives.every(o=>o.progress()>=1))return;
+ state.dailyBingoFullClaimed=true;state.dailyBingoCompletions=(state.dailyBingoCompletions||0)+1;state.challengeTokens=(state.challengeTokens||0)+3;state.artifactShards=(state.artifactShards||0)+5;
+ checkAchievements();render();save();
 }
 function claimMission(id){
  const rewards={earn:250,buy:500,green:750};
@@ -745,9 +837,9 @@ function renderArtifacts(){
  const equipped=state.equippedArtifacts||[],collected=state.artifacts||[];
  document.getElementById("artifactSlots").textContent='EQUIPPED · '+equipped.length+' / 3 SLOTS';
  root.innerHTML=artifactDefinitions.map(a=>{
-  const ownedArtifact=collected.includes(a.id),isEquipped=equipped.includes(a.id),full=equipped.length>=3&&!isEquipped;
+  const ownedArtifact=collected.includes(a.id),isEquipped=equipped.includes(a.id),full=equipped.length>=3&&!isEquipped,level=state.artifactLevels?.[a.id]||0;
   const action=!ownedArtifact?'LOCKED':isEquipped?'UNEQUIP':full?'SLOTS FULL':'EQUIP';
-  return '<div class="artifact-card rarity-'+a.rarity.toLowerCase()+'"><div class="artifact-top"><strong>'+a.name+'</strong><span class="rarity-tag">'+a.rarity+'</span></div><div class="artifact-desc">'+a.desc+'</div><div class="artifact-requirement">'+(ownedArtifact?'COLLECTED':a.requirement)+'</div><button class="small-action" data-artifact="'+a.id+'" '+(!ownedArtifact||full?'disabled':'')+'>'+action+'</button></div>';
+  return '<div class="artifact-card rarity-'+a.rarity.toLowerCase()+'"><div class="artifact-top"><strong>'+a.name+'</strong><span class="rarity-tag">'+a.rarity+'</span></div><div class="artifact-desc">'+a.desc+'</div><div class="artifact-requirement">'+(ownedArtifact?'COLLECTED · CRAFT RANK '+level+'/3':a.requirement)+'</div><button class="small-action" data-artifact="'+a.id+'" '+(!ownedArtifact||full?'disabled':'')+'>'+action+'</button></div>';
  }).join("");
  root.querySelectorAll("[data-artifact]").forEach(b=>b.addEventListener("click",()=>toggleArtifact(b.dataset.artifact)));
 }
@@ -756,6 +848,32 @@ function toggleArtifact(id){
  const equipped=state.equippedArtifacts||[],index=equipped.indexOf(id);
  if(index>=0)equipped.splice(index,1);else if(equipped.length<3)equipped.push(id);else return;
  state.equippedArtifacts=equipped;render();save();
+}
+function artifactCraftCost(a){const weight={COMMON:2,RARE:3,EPIC:4,LEGENDARY:5}[a.rarity]||2;return weight*((state.artifactLevels?.[a.id]||0)+1);}
+function artifactEffectText(a,level){
+ const value=a.type==="offline"?((a.bonus+level*3600)/3600).toFixed(1)+" hours":fmt(a.bonus*(1+level*0.5)*100)+"%";
+ const labels={cash:"money production",chain:"color-chain production",purple:"Purple production",global:"global production",discount:"purchase-cost reduction",offline:"offline progress"};
+ return "+"+value+" "+(labels[a.type]||a.type);
+}
+function renderArtifactForge(){
+ const root=document.getElementById("artifactForge"),collected=state.artifacts||[];
+ const cards=artifactDefinitions.map(a=>{
+  const ownedArtifact=collected.includes(a.id),level=state.artifactLevels?.[a.id]||0,cost=artifactCraftCost(a),maxed=level>=3;
+  const effect=artifactEffectText(a,level),next=level<3?artifactEffectText(a,level+1):"MAX RANK";
+  return '<div class="forge-card"><div class="forge-top"><strong class="feature-title">'+a.name+'</strong><span class="rarity-tag">'+(ownedArtifact?'RANK '+level+'/3':a.rarity)+'</span></div><div class="forge-effect">Current: '+(ownedArtifact?effect:"Not collected")+'</div><div class="forge-note">'+(ownedArtifact?(maxed?'Maximum crafting rank reached.':'Next: '+next+' · Cost: '+cost+' Shards'):a.requirement)+'</div><button class="forge-button" data-craft-artifact="'+a.id+'" '+(!ownedArtifact||maxed||state.artifactShards<cost||state.activeChallenge?'disabled':'')+'>'+(maxed?'MAX RANK':ownedArtifact?'CRAFT UPGRADE · '+cost+' SHARDS':'LOCKED')+'</button></div>';
+ }).join("");
+ root.innerHTML='<div class="bingo-balance">ARTIFACT SHARDS · '+fmt(state.artifactShards||0)+' &nbsp; | &nbsp; CHALLENGE TOKENS · '+fmt(state.challengeTokens||0)+'</div><div class="forge-actions"><button class="forge-button" id="refineChallengeToken" '+((state.challengeTokens||0)<1||state.activeChallenge?'disabled':'')+'>REFINE 1 TOKEN → 4 SHARDS</button></div><div class="artifact-grid">'+cards+'</div>';
+ root.querySelectorAll("[data-craft-artifact]").forEach(b=>b.addEventListener("click",()=>craftArtifactUpgrade(b.dataset.craftArtifact)));
+ const refine=document.getElementById("refineChallengeToken");if(refine)refine.addEventListener("click",refineArtifactShards);
+}
+function craftArtifactUpgrade(id){
+ const a=artifactDefinitions.find(x=>x.id===id);if(!a||!state.artifacts.includes(id)||state.activeChallenge)return;
+ const level=state.artifactLevels?.[id]||0,cost=artifactCraftCost(a);if(level>=3||state.artifactShards<cost)return;
+ state.artifactShards-=cost;state.artifactLevels[id]=level+1;checkAchievements();render();save();
+}
+function refineArtifactShards(){
+ if(state.activeChallenge||(state.challengeTokens||0)<1)return;
+ state.challengeTokens--;state.artifactShards=(state.artifactShards||0)+4;render();save();
 }
 function renderColorAscension(){
  const root=document.getElementById("colorAscension");
@@ -842,35 +960,67 @@ function render(){
  document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  document.querySelectorAll("[data-upgrade-max]").forEach(b=>b.addEventListener("click",()=>buyUpgradeMax(Number(b.dataset.upgradeMax))));
- renderProductionRates();renderMultipliers();renderAchievements();renderStats();renderRebirth();renderPrestige();renderPrestigeShop();renderFusionLab();renderChallengeBoard();renderDailyMissions();renderResearch();renderMilestones();renderColorAscension();renderDashboard();renderEvent();
+ renderProductionRates();renderMultipliers();renderAchievements();renderAchievementSets();renderStats();renderRebirth();renderPrestige();renderPrestigeShop();renderFusionLab();renderAutomationSettings();renderChallengeBoard();renderChallengeTokenShop();renderDailyMissions();renderDailyBingo();renderArtifactForge();renderResearch();renderMilestones();renderColorAscension();renderDashboard();renderEvent();
+}
+function autoBuyerMaxBuyFor(i){
+ const reserve=Number(state.autoBuyerReserve)||0,available=(i===0?money:owned[i-1])*(1-reserve),firstCost=costFor(i),growth=i===6?0.12:0.18,factor=1+growth;
+ if(available+1e-9<firstCost)return {count:0,total:0};
+ let count=Math.max(0,Math.floor(Math.log1p(available*growth/firstCost)/Math.log(factor)));
+ let total=firstCost*(Math.pow(factor,count)-1)/growth;
+ while(count>0&&total>available+1e-7){count--;total=firstCost*(Math.pow(factor,count)-1)/growth;}
+ while(firstCost*Math.pow(factor,count)<=available-total+1e-7){total+=firstCost*Math.pow(factor,count);count++;}
+ return {count,total};
+}
+function autoBuyerMaxUpgradeFor(i){
+ const reserve=Number(state.autoBuyerReserve)||0,available=(i===0?money:owned[i-1])*(1-reserve),firstCost=upgradeCostFor(i),ratio=1.9;
+ if(available+1e-9<firstCost)return {count:0,total:0};
+ let count=Math.max(0,Math.floor(Math.log1p(available*(ratio-1)/firstCost)/Math.log(ratio)));
+ let total=firstCost*(Math.pow(ratio,count)-1)/(ratio-1);
+ while(count>0&&total>available+1e-7){count--;total=firstCost*(Math.pow(ratio,count)-1)/(ratio-1);}
+ while(firstCost*Math.pow(ratio,count)<=available-total+1e-7){total+=firstCost*Math.pow(ratio,count);count++;}
+ return {count,total};
+}
+function autoBuyerPurchaseUpgrades(){
+ if(!state.autoBuyerUpgradesEnabled)return false;let bought=0;
+ for(let i=0;i<levels.length;i++){
+  const {count,total}=autoBuyerMaxUpgradeFor(i);if(count<1)continue;
+  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}else owned[i-1]=Math.max(0,owned[i-1]-total);
+  upgradeLevels[i]+=count;bought+=count;
+ }
+ if(bought>0){state.totalPurchases+=bought;state.dailyPurchases+=bought;state.dailyUpgradePurchases=(state.dailyUpgradePurchases||0)+bought;return true;}return false;
+}
+function autoBuyerPurchaseColors(){
+ let bought=0;
+ for(const i of state.autoBuyerPriority||[0,1,2,3,4,5,6]){
+  if(!state.autoBuyerColors[i]||(i===6&&challengeActive("color_lock")))continue;
+  const {count,total}=autoBuyerMaxBuyFor(i);if(count<1)continue;
+  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}else owned[i-1]=Math.max(0,owned[i-1]-total);
+  owned[i]+=count;state.dailyColorPurchases[i]=(state.dailyColorPurchases[i]||0)+count;if(i===6)state.purplePurchasedCount+=count;bought+=count;
+ }
+ if(bought>0){state.totalPurchases+=bought;state.dailyPurchases+=bought;checkSingularityUnlock();if(!state.activeChallenge&&owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;return true;}return false;
 }
 function autoBuyerTick(){
- if(!state.singularityUnlocked||!(state.fusionLevels[6]>0)||state.activeChallenge)return;
- let upgradesBought=0;
- for(let i=0;i<levels.length;i++){
-  const {count,total}=maxUpgradeFor(i);
-  if(count<1)continue;
-  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
-  else owned[i-1]=Math.max(0,owned[i-1]-total);
-  upgradeLevels[i]+=count;upgradesBought+=count;
- }
- if(upgradesBought>0){
-  state.totalPurchases+=upgradesBought;state.dailyPurchases+=upgradesBought;
-  return;
- }
- let colorsBought=0;
- for(let i=0;i<levels.length;i++){
-  const {count,total}=maxBuyFor(i);
-  if(count<1)continue;
-  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
-  else owned[i-1]=Math.max(0,owned[i-1]-total);
-  owned[i]+=count;if(i===6)state.purplePurchasedCount+=count;colorsBought+=count;
- }
- if(colorsBought>0){
-  state.totalPurchases+=colorsBought;state.dailyPurchases+=colorsBought;
-  checkSingularityUnlock();
-  if(!state.activeChallenge&&owned[6]>=1&&!state.fusionUnlocked)state.fusionUnlocked=true;
- }
+ if(!state.singularityUnlocked||!(state.fusionLevels[6]>0)||state.activeChallenge||state.autoBuyerEnabled===false)return;
+ const runUpgrade=()=>autoBuyerPurchaseUpgrades(),runColors=()=>autoBuyerPurchaseColors();
+ if(state.autoBuyerMode==="upgrades_first"){if(!runUpgrade())runColors();return;}
+ if(state.autoBuyerMode==="colors_first"){if(!runColors())runUpgrade();return;}
+ const first=state.autoBuyerNext==="colors"?"colors":"upgrades",second=first==="colors"?"upgrades":"colors";
+ const didFirst=first==="colors"?runColors():runUpgrade();if(didFirst){state.autoBuyerNext=first==="colors"?"upgrades":"colors";return;}
+ const didSecond=second==="colors"?runColors():runUpgrade();if(didSecond)state.autoBuyerNext=second==="colors"?"upgrades":"colors";
+}
+function renderAutomationSettings(){
+ const root=document.getElementById("automationSettings");
+ if(!state.singularityUnlocked){root.innerHTML='<div class="automation-card"><div class="feature-title">LOCKED · 100 PURPLE</div><div class="feature-desc">Unlock Singularity Research by reaching 100 Purple in a normal run.</div></div>';return;}
+ if(!(state.fusionLevels[6]>0)){root.innerHTML='<div class="automation-card"><div class="feature-title">AUTO BUYER NOT RESEARCHED</div><div class="feature-desc">Purchase Auto Buyer in Singularity Research to unlock these controls.</div></div>';return;}
+ const modes=[["upgrades_first","UPGRADES FIRST"],["colors_first","COLORS FIRST"],["balanced","BALANCED"]],modeName=(modes.find(x=>x[0]===state.autoBuyerMode)||modes[0])[1],reserve=Number(state.autoBuyerReserve)||0;
+ const order=(state.autoBuyerPriority||[0,1,2,3,4,5,6]).map((idx,pos)=>'<div class="automation-color"><span class="swatch" style="background:'+levels[idx].color+'"></span><span class="automation-color-name">'+(pos+1)+'. '+levels[idx].name+'</span><button class="automation-button" data-auto-color="'+idx+'">'+(state.autoBuyerColors[idx]?'ON':'OFF')+'</button><button class="automation-button" data-auto-move="'+idx+':-1" '+(pos===0?'disabled':'')+'>↑</button><button class="automation-button" data-auto-move="'+idx+':1" '+(pos===6?'disabled':'')+'>↓</button></div>').join("");
+ root.innerHTML='<div class="automation-card"><div class="automation-row"><div><div class="automation-label">AUTO BUYER</div><div class="automation-note">Pause or resume all automatic purchases.</div></div><button class="automation-button" id="autoBuyerEnabled">'+(state.autoBuyerEnabled?'ENABLED':'PAUSED')+'</button></div><div class="automation-row"><div><div class="automation-label">PURCHASE MODE</div><div class="automation-note">Choose which category gets priority each tick.</div></div><button class="automation-button" id="autoBuyerMode">'+modeName+'</button></div><div class="automation-row"><div><div class="automation-label">UPGRADE PURCHASES</div><div class="automation-note">Allow automatic production upgrades.</div></div><button class="automation-button" id="autoBuyerUpgrades">'+(state.autoBuyerUpgradesEnabled?'ON':'OFF')+'</button></div><div class="automation-row"><div><div class="automation-label">RESOURCE RESERVE</div><div class="automation-note">Keep part of each resource unspent.</div></div><button class="automation-button" id="autoBuyerReserve">'+Math.round(reserve*100)+'% RESERVE</button></div><div class="automation-label" style="margin-top:10px">COLOR PRIORITY · TOP TO BOTTOM</div><div class="automation-note">Toggle colors on or off, then move them to set the buying order.</div><div class="automation-color-list">'+order+'</div></div>';
+ document.getElementById("autoBuyerEnabled").addEventListener("click",()=>{state.autoBuyerEnabled=!state.autoBuyerEnabled;render();save();});
+ document.getElementById("autoBuyerMode").addEventListener("click",()=>{const i=modes.findIndex(x=>x[0]===state.autoBuyerMode);state.autoBuyerMode=modes[(i+1)%modes.length][0];render();save();});
+ document.getElementById("autoBuyerUpgrades").addEventListener("click",()=>{state.autoBuyerUpgradesEnabled=!state.autoBuyerUpgradesEnabled;render();save();});
+ document.getElementById("autoBuyerReserve").addEventListener("click",()=>{const values=[0,0.1,0.25,0.5],i=values.indexOf(reserve);state.autoBuyerReserve=values[(i+1)%values.length];render();save();});
+ root.querySelectorAll("[data-auto-color]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.autoColor);state.autoBuyerColors[i]=!state.autoBuyerColors[i];render();save();}));
+ root.querySelectorAll("[data-auto-move]").forEach(b=>b.addEventListener("click",()=>{const [raw,delta]=b.dataset.autoMove.split(":");const i=Number(raw),order=[...state.autoBuyerPriority],pos=order.indexOf(i),next=pos+Number(delta);if(pos<0||next<0||next>=order.length)return;[order[pos],order[next]]=[order[next],order[pos]];state.autoBuyerPriority=order;render();save();}));
 }
 
 function buy(i){
@@ -878,7 +1028,7 @@ function buy(i){
  const cost=costFor(i);
  if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- owned[i]++;if(i===6)state.purplePurchasedCount++;checkSingularityUnlock();if(i===6&&(challengeActive("chain_builder")||challengeActive("no_rebirth")))state.challengePurpleEarned=(state.challengePurpleEarned||0)+1;state.totalPurchases++;state.dailyPurchases++;render();save();
+ owned[i]++;state.dailyColorPurchases[i]=(state.dailyColorPurchases[i]||0)+1;if(i===6)state.purplePurchasedCount++;checkSingularityUnlock();if(i===6&&(challengeActive("chain_builder")||challengeActive("no_rebirth")))state.challengePurpleEarned=(state.challengePurpleEarned||0)+1;state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 function buyMax(i){
  if(i===6&&challengeActive("color_lock"))return;
@@ -886,7 +1036,7 @@ function buyMax(i){
  if(count<1)return;
  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
  else owned[i-1]=Math.max(0,owned[i-1]-total);
- owned[i]+=count;if(i===6)state.purplePurchasedCount+=count;checkSingularityUnlock();if(i===6&&(challengeActive("chain_builder")||challengeActive("no_rebirth")))state.challengePurpleEarned=(state.challengePurpleEarned||0)+count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
+ owned[i]+=count;state.dailyColorPurchases[i]=(state.dailyColorPurchases[i]||0)+count;if(i===6)state.purplePurchasedCount+=count;checkSingularityUnlock();if(i===6&&(challengeActive("chain_builder")||challengeActive("no_rebirth")))state.challengePurpleEarned=(state.challengePurpleEarned||0)+count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
 }
 function buyUpgradeMax(i){
  if(challengeActive("no_rebirth"))return;
@@ -894,14 +1044,14 @@ function buyUpgradeMax(i){
  if(count<1)return;
  if(i===0){money=Math.max(0,money-total);state.totalSpent+=total;}
  else owned[i-1]=Math.max(0,owned[i-1]-total);
- upgradeLevels[i]+=count;state.totalPurchases+=count;state.dailyPurchases+=count;render();save();
+ upgradeLevels[i]+=count;state.totalPurchases+=count;state.dailyPurchases+=count;state.dailyUpgradePurchases=(state.dailyUpgradePurchases||0)+count;render();save();
 }
 function buyUpgrade(i){
  if(challengeActive("no_rebirth"))return;
  const cost=upgradeCostFor(i);
  if(i===0){if(money<cost)return;money-=cost;state.totalSpent+=cost;}
  else {if(owned[i-1]<cost)return;owned[i-1]-=cost;}
- upgradeLevels[i]++;state.totalPurchases++;state.dailyPurchases++;render();save();
+ upgradeLevels[i]++;state.totalPurchases++;state.dailyPurchases++;state.dailyUpgradePurchases=(state.dailyUpgradePurchases||0)+1;render();save();
 }
 function renderMultipliers(){
  document.getElementById("multipliers").innerHTML=multiplierOffers.map((m,i)=>{
@@ -922,8 +1072,15 @@ function checkAchievements(){
 }
 function renderAchievements(){
  document.getElementById("achievements").innerHTML=achievements.map(a=>{
- const done=state.achievements.includes(a.id);
- return '<div class="achievement '+(done?'':'locked')+'"><div><div class="achievement-name">'+(done?'✓ ':'🔒 ')+a.name+'</div><div class="achievement-desc">'+a.desc+'</div></div><div class="achievement-reward">+'+(1)+'% production</div></div>';
+ const done=state.achievements.includes(a.id),hidden=!!a.secret&&!done;
+ return '<div class="achievement '+(done?'':'locked')+'"><div><div class="achievement-name">'+(done?'✓ ':hidden?'??? · ':'🔒 ')+(hidden?'Hidden Achievement':a.name)+'</div><div class="achievement-desc">'+(hidden?'A secret achievement. Discover its condition.':a.desc)+'</div></div><div class="achievement-reward">+'+(1)+'% production</div></div>';
+ }).join("");
+}
+function renderAchievementSets(){
+ const root=document.getElementById("achievementSets");
+ root.innerHTML=achievementSetDefinitions.map(set=>{
+  const count=set.ids.filter(id=>state.achievements.includes(id)).length,done=count===set.ids.length;
+  return '<div class="set-card '+(done?'unlocked':'')+'"><div class="set-top"><strong class="feature-title">'+set.name+'</strong><span class="rarity-tag">'+(done?'UNLOCKED':'IN PROGRESS')+'</span></div><div class="set-note">'+set.desc+'</div><div class="set-progress">'+count+' / '+set.ids.length+' achievements completed</div><div class="progress-track"><div class="progress-fill" style="width:'+(count/set.ids.length*100)+'%"></div></div></div>';
  }).join("");
 }
 function renderStats(){
@@ -945,6 +1102,11 @@ function renderStats(){
    ["Achievements",state.achievements.length+" / "+achievements.length,"Achievements unlocked."],
    ["Milestones",state.milestones.length+" / "+(levels.length*milestoneTargets.length),"Color milestones completed."],
    ["Challenges",state.completedChallenges.length+" / "+challengeOffers.length,"Special challenges completed."],
+   ["Challenge Tokens",fmt(state.challengeTokens||0),"Permanent currency earned from challenges and Daily Bingo."],
+   ["Achievement Sets",achievementSetDefinitions.filter(set=>achievementSetComplete(set)).length+" / "+achievementSetDefinitions.length,"Completed achievement collections and their permanent bonuses."],
+   ["Artifact Shards",fmt(state.artifactShards||0),"Materials spent to craft artifact upgrades."],
+   ["Crafted Artifacts",Object.values(state.artifactLevels||{}).filter(v=>v>0).length+" / "+artifactDefinitions.length,"Artifacts with at least one crafted rank."],
+   ["Daily Bingo",fmt(state.dailyBingoCompletions||0),"Full Daily Bingo boards completed."],
    ["Purple Milestones",(state.purpleMilestones||[]).length+" / "+purpleMilestoneRewards.length,"Permanent Purple progression rewards unlocked."],
    ["Rebirth Milestones",rebirthMilestoneRewards.filter(m=>state.totalRebirths>=m.target).length+" / "+rebirthMilestoneRewards.length,"Lifetime Rebirth milestones completed."],
    ["Cosmic Artifacts",(state.artifacts||[]).length+" / "+artifactDefinitions.length,"Artifacts collected permanently."],
@@ -1013,6 +1175,20 @@ function buySingularityUpgrade(index){
  state.fusionLevels[index]=level+1;state.totalPurchases++;state.dailyPurchases++;render();save();
 }
 
+function renderChallengeTokenShop(){
+ const root=document.getElementById("challengeTokenShop");
+ root.innerHTML='<div class="token-balance">AVAILABLE CHALLENGE TOKENS · '+fmt(state.challengeTokens||0)+'</div>'+challengeTokenOffers.map((o,i)=>{
+  const level=state.challengeResearch[i]||0,cost=Math.ceil(o.baseCost*Math.pow(o.growth,level)),maxed=level>=o.max;
+  return '<div class="research-row"><div class="research-copy"><div class="research-name">'+o.name+' · Lv. '+level+'/'+o.max+'</div><div class="research-desc">'+o.desc+' Next cost: '+cost+' Challenge Token(s)</div></div><button class="small-action" data-challenge-research="'+i+'" '+(maxed||state.challengeTokens<cost||state.activeChallenge?'disabled':'')+'>'+(maxed?'MAX LEVEL':'RESEARCH · '+cost+' CT')+'</button></div>';
+ }).join("");
+ root.querySelectorAll("[data-challenge-research]").forEach(b=>b.addEventListener("click",()=>buyChallengeTokenResearch(Number(b.dataset.challengeResearch))));
+}
+function buyChallengeTokenResearch(index){
+ const o=challengeTokenOffers[index];if(!o||state.activeChallenge)return;
+ const level=state.challengeResearch[index]||0,cost=Math.ceil(o.baseCost*Math.pow(o.growth,level));
+ if(level>=o.max||state.challengeTokens<cost)return;
+ state.challengeTokens-=cost;state.challengeResearch[index]=level+1;render();save();
+}
 function challengeProgress(ch){
  if(ch.unit==="cash")return Math.max(0,state.challengeCashEarned||0);
  if(ch.unit==="purchases")return Math.max(0,state.totalPurchases-(state.challengeStartPurchases||0));
@@ -1025,7 +1201,7 @@ function renderChallengeBoard(){
   const done=(state.completedChallenges||[]).includes(ch.id),active=state.activeChallenge===ch.id,progress=active?challengeProgress(ch):0;
   const ratio=Math.min(1,progress/ch.goal);
   let action=done?"COMPLETED":active?"IN PROGRESS":state.activeChallenge?"ANOTHER CHALLENGE ACTIVE":"START CHALLENGE";
-  return '<div class="research-row '+(done?"done":"")+'"><div class="research-copy"><div class="research-name">'+(done?"✓ ":"")+ch.name+' · Reward: '+ch.reward+' PP</div><div class="research-desc">'+ch.desc+(active?" · Progress: "+(ch.unit==="cash"?moneyFmt(progress):fmt(progress))+" / "+(ch.unit==="cash"?moneyFmt(ch.goal):fmt(ch.goal)):"")+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(ratio*100)+'%"></div></div></div><button class="small-action" data-challenge="'+ch.id+'" '+(done||state.activeChallenge||state.completedChallenges?.includes(ch.id)?"disabled":"")+'">'+action+'</button></div>';
+  return '<div class="research-row '+(done?"done":"")+'"><div class="research-copy"><div class="research-name">'+(done?"✓ ":"")+ch.name+' · Reward: '+ch.reward+' PP + '+ch.tokenReward+' CT + '+ch.shardReward+' Shards</div><div class="research-desc">'+ch.desc+(active?" · Progress: "+(ch.unit==="cash"?moneyFmt(progress):fmt(progress))+" / "+(ch.unit==="cash"?moneyFmt(ch.goal):fmt(ch.goal)):"")+'</div><div class="progress-track"><div class="progress-fill" style="width:'+(ratio*100)+'%"></div></div></div><button class="small-action" data-challenge="'+ch.id+'" '+(done||state.activeChallenge||state.completedChallenges?.includes(ch.id)?"disabled":"")+'">'+action+'</button></div>';
  }).join("");
  root.querySelectorAll("[data-challenge]").forEach(b=>b.addEventListener("click",()=>startChallenge(b.dataset.challenge)));
 }
@@ -1059,7 +1235,7 @@ function checkChallenge(){
  if(!state.activeChallenge)return;
  const ch=challengeOffers.find(x=>x.id===state.activeChallenge);if(!ch)return;
  if(challengeProgress(ch)<ch.goal)return;
- state.completedChallenges=state.completedChallenges||[];if(!state.completedChallenges.includes(ch.id))state.completedChallenges.push(ch.id);
+ state.completedChallenges=state.completedChallenges||[];if(!state.completedChallenges.includes(ch.id)){state.completedChallenges.push(ch.id);state.challengeTokens=(state.challengeTokens||0)+(ch.tokenReward||1);state.artifactShards=(state.artifactShards||0)+(ch.shardReward||2);}
  state.prestigePoints+=ch.reward;state.totalPrestigePoints=(state.totalPrestigePoints||0)+ch.reward;state.activeChallenge="";
  restoreChallengeRun();
 }
