@@ -287,6 +287,17 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     <div id="achievements"></div>
   </section>
   <section class="panel-section">
+    <h2 class="section-title">REBIRTH</h2>
+    <div class="feature-card">
+      <div class="feature-title">A new beginning. A stronger future.</div>
+      <div class="feature-desc" id="rebirthStatus"></div>
+      <div class="feature-title" id="rebirthCount">Rebirth Cores: 0</div>
+      <div class="feature-desc" id="rebirthBonus">Permanent Rebirth Bonus: +0% to all production.</div>
+      <button class="feature-button" id="rebirthButton" disabled>NOT UNLOCKED</button>
+      <div class="feature-desc">Unlock at €1e45 earned in a single run. Every additional 1,000× run earnings grants another Core.</div>
+    </div>
+  </section>
+  <section class="panel-section">
     <h2 class="section-title">PRESTIGE</h2>
     <div class="feature-card">
       <div class="feature-title">Permanent production bonus</div>
@@ -392,7 +403,7 @@ const prestigeShopOffers=[
  {name:"Chain Core",desc:"+10% color-chain production per level.",max:10,baseCost:2,costStep:2},
  {name:"Offline Vault",desc:"+2 hours of offline progress per level.",max:4,baseCost:3,costStep:3}
 ];
-const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],purpleBestOwned:0,purpleMilestones:[],purplePurchasedCount:0,colorAscensions:[-1,-1,-1,-1,-1,-1,-1],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180,eventColor:-1});
+const freshState=()=>({money:10,owned:[0,0,0,0,0,0,0],upgradeLevels:[0,0,0,0,0,0,0],purpleBestOwned:0,purpleMilestones:[],purplePurchasedCount:0,colorAscensions:[-1,-1,-1,-1,-1,-1,-1],boughtMultipliers:[],prestigePoints:0,totalPrestigePoints:0,rebirths:0,totalRebirths:0,prestigeShopLevels:[0,0,0],fusionUnlocked:false,singularityUnlocked:false,fusionLevels:[0,0,0,0,0,0,0,0],activeChallenge:"",challengeSavedRun:null,challengeStartEarned:0,challengeStartPurchases:0,challengeStartPurple:0,challengeCashEarned:0,challengePurpleEarned:0,completedChallenges:[],runEarned:0,totalEarned:0,totalSpent:0,totalPurchases:0,playSeconds:0,peakRate:0,achievements:[],research:[],milestones:[],dailyDate:"",dailyEarned:0,dailyPurchases:0,dailyClaims:[],lastSaveAt:0,offlineSeconds:0,history:[],activeEvent:"",eventSeconds:0,eventCooldown:180,eventColor:-1});
 let state=freshState();
 try{
  const saved=JSON.parse(localStorage.getItem("mergeSaveV2"));
@@ -427,7 +438,7 @@ function sanitizeLoadedState(){
  const num=(v,d=0)=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):d;
  const arr=(v,n,max=Number.MAX_VALUE)=>Array.from({length:n},(_,i)=>Math.min(max,num(Array.isArray(v)?v[i]:0)));
  state.money=num(state.money,10);state.owned=arr(state.owned,7);state.purplePurchasedCount=num(state.purplePurchasedCount,state.owned[6]);state.purpleBestOwned=Math.max(num(state.purpleBestOwned),state.owned[6]);state.purpleMilestones=Array.isArray(state.purpleMilestones)?Array.from(new Set(state.purpleMilestones.filter(v=>purpleMilestoneRewards.some(r=>r.target===v)))):[];state.upgradeLevels=arr(state.upgradeLevels,7,1000000).map(Math.floor);
- state.prestigePoints=num(state.prestigePoints);state.totalPrestigePoints=num(state.totalPrestigePoints,state.prestigePoints);
+ state.prestigePoints=num(state.prestigePoints);state.totalPrestigePoints=num(state.totalPrestigePoints,state.prestigePoints);state.rebirths=num(state.rebirths);state.totalRebirths=Math.max(state.rebirths,num(state.totalRebirths));
  state.prestigeShopLevels=arr(state.prestigeShopLevels,3,10).map(Math.floor);state.fusionLevels=arr(state.fusionLevels,8,10).map(Math.floor);state.fusionUnlocked=!!state.fusionUnlocked;state.singularityUnlocked=!!state.singularityUnlocked||(!state.activeChallenge&&state.owned[6]>=100);
  state.boughtMultipliers=Array.isArray(state.boughtMultipliers)?Array.from(new Set(state.boughtMultipliers.filter(v=>Number.isInteger(v)&&v>=0&&v<multiplierOffers.length))):[];
  state.achievements=Array.isArray(state.achievements)?Array.from(new Set(state.achievements.filter(v=>achievements.some(a=>a.id===v)))):[];
@@ -491,7 +502,7 @@ const upgradeCostFor=i=>(i===0?35:15)*Math.pow(1.9,upgradeLevels[i])*(challengeA
 const productionMultiplier=i=>1+upgradeLevels[i]*(state.colorAscensions[i]===2?0.09:0.08);
 const colorAscensionProductionBonus=i=>state.colorAscensions[i]===0?1.1:1;
 const achievementBonus=()=>1+state.achievements.length*0.01;
-const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.1,state.prestigeShopLevels[0]||0)*Math.pow(1.03,state.fusionLevels[0]||0);
+const globalMultiplier=()=>state.boughtMultipliers.reduce((v,index)=>v*multiplierOffers[index].factor,1)*achievementBonus()*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*Math.pow(1.1,state.prestigeShopLevels[0]||0)*Math.pow(1.03,state.fusionLevels[0]||0);
 const researchCash=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.cashFactor||1),1);
 const researchChain=()=>state.research.reduce((v,id)=>v*(researchOffers.find(x=>x.id===id)?.chainFactor||1),1);
 const milestoneRewardPercent=index=>0.005+index*0.0005;
@@ -499,7 +510,7 @@ const milestoneBonusFor=colorIndex=>1+milestoneTargets.reduce((sum,target,index)
 const milestoneCashBonus=()=>milestoneBonusFor(0);
 const eventCash=()=> (state.activeEvent==="cash"?2:1)*eventBoostFor(0);
 const currentRate=()=>owned[0]*productionMultiplier(0)*colorAscensionProductionBonus(0)*globalMultiplier()*researchCash()*milestoneCashBonus()*Math.pow(1.05,state.fusionLevels[1]||0)*Math.pow(1.08,state.fusionLevels[3]||0)*eventCash()*(challengeActive("cash_marathon")?0.5:1);
-const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*Math.pow(1.03,state.fusionLevels[0]||0);
+const globalChainMultiplier=()=>achievementBonus()*(1+state.totalPrestigePoints*0.05)*(1+state.totalRebirths*0.1)*Math.pow(1.03,state.fusionLevels[0]||0);
 const chainRate=i=>productionMultiplier(i)*colorAscensionProductionBonus(i)*(i===6?purpleMilestoneBonus("production")*purpleAscensionBonus():1)*globalChainMultiplier()*researchChain()*milestoneBonusFor(i)*Math.pow(1.1,state.prestigeShopLevels[1]||0)*Math.pow(1.05,state.fusionLevels[2]||0)*Math.pow(1.08,state.fusionLevels[4]||0)*(i===6?1.1:1)*(state.activeEvent==="chain"?2:1)*eventBoostFor(i-1)*(challengeActive("chain_builder")?0.5:1);
 const offlineCapSeconds=()=>28800+(state.prestigeShopLevels[2]||0)*7200+(state.fusionLevels[5]||0)*3600;
 function checkSingularityUnlock(){if(!state.activeChallenge&&owned[6]>=100)state.singularityUnlocked=true;}
@@ -671,7 +682,7 @@ function render(){
  document.querySelectorAll("[data-buy-max]").forEach(b=>b.addEventListener("click",()=>buyMax(Number(b.dataset.buyMax))));
  document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(Number(b.dataset.upgrade))));
  document.querySelectorAll("[data-upgrade-max]").forEach(b=>b.addEventListener("click",()=>buyUpgradeMax(Number(b.dataset.upgradeMax))));
- renderProductionRates();renderMultipliers();renderAchievements();renderStats();renderPrestige();renderPrestigeShop();renderFusionLab();renderChallengeBoard();renderDailyMissions();renderResearch();renderMilestones();renderColorAscension();renderDashboard();renderEvent();
+ renderProductionRates();renderMultipliers();renderAchievements();renderStats();renderRebirth();renderPrestige();renderPrestigeShop();renderFusionLab();renderChallengeBoard();renderDailyMissions();renderResearch();renderMilestones();renderColorAscension();renderDashboard();renderEvent();
 }
 function autoBuyerTick(){
  if(!state.singularityUnlocked||!(state.fusionLevels[6]>0)||state.activeChallenge)return;
@@ -883,6 +894,22 @@ function checkChallenge(){
  restoreChallengeRun();
 }
 const prestigeGain=()=>state.runEarned>=1e27?Math.floor(Math.log10(state.runEarned/1e27))+1:0;
+const rebirthGain=()=>state.runEarned>=1e45?Math.floor(Math.log10(state.runEarned/1e45)/3)+1:0;
+function renderRebirth(){
+ const gain=rebirthGain();
+ document.getElementById("rebirthStatus").textContent=state.activeChallenge?"Rebirth is unavailable during a challenge.":gain>0?"Ready! Rebirth now to gain "+gain+" Rebirth Core(s). Each Core permanently increases all production by 10%.":"Earn "+moneyFmt(Math.max(0,1e45-state.runEarned))+" more this run to unlock Rebirth.";
+ document.getElementById("rebirthCount").textContent="Rebirth Cores: "+state.totalRebirths;
+ document.getElementById("rebirthBonus").textContent="Permanent Rebirth Bonus: +"+(state.totalRebirths*10)+"% to all production.";
+ const b=document.getElementById("rebirthButton");b.disabled=!!state.activeChallenge||gain<1;b.textContent=state.activeChallenge?"CHALLENGE ACTIVE":gain>0?"REBIRTH · GAIN "+gain+" CORE(S)":"NOT UNLOCKED";
+}
+function rebirth(){
+ if(state.activeChallenge)return;
+ const gain=rebirthGain();if(gain<1)return;
+ if(!confirm("REBIRTH will reset your money, colors, production upgrades, bought multipliers and current run earnings. Prestige, Prestige Shop, Fusion technologies, Ascensions, milestones, achievements and challenges will be kept. You will gain "+gain+" permanent Rebirth Core(s), each giving +10% to all production. Continue?"))return;
+ state.rebirths=(state.rebirths||0)+gain;state.totalRebirths=(state.totalRebirths||0)+gain;
+ state.runEarned=0;money=10;owned=[0,0,0,0,0,0,0];state.purplePurchasedCount=0;upgradeLevels=[0,0,0,0,0,0,0];state.boughtMultipliers=[];
+ render();save();
+}
 function renderPrestige(){
  const gain=prestigeGain();
  document.getElementById("prestigePoints").textContent="Prestige Points: "+state.prestigePoints;
@@ -928,6 +955,7 @@ gameTabs.forEach((button,index)=>{
 });
 
 document.getElementById("prestigeButton").addEventListener("click",prestige);
+document.getElementById("rebirthButton").addEventListener("click",rebirth);
 const settingsToggle=document.getElementById("settingsToggle"),settingsMenu=document.getElementById("settingsMenu");
 settingsToggle.addEventListener("click",()=>{
  const open=settingsMenu.classList.toggle("open");
