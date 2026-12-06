@@ -294,7 +294,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
       <div class="feature-title" id="rebirthCount">Rebirth Cores: 0</div>
       <div class="feature-desc" id="rebirthBonus">Permanent Rebirth Bonus: +0% to all production.</div>
       <button class="feature-button" id="rebirthButton" disabled>NOT UNLOCKED</button>
-      <div class="feature-desc">Unlock at " + moneyFmt(1e45) + " earned in a single run. Every additional 1,000× run earnings grants another Core.</div>
+      <div class="feature-desc">Unlock at €1 qad earned in a single run. Every additional 1,000× run earnings grants another Core.</div>
     </div>
   </section>
   <section class="panel-section">
@@ -468,7 +468,7 @@ const superscript=n=>String(n).replace(/[0-9-]/g,c=>({"0":"⁰","1":"¹","2":"²
 const fmt=n=>{
  if(!Number.isFinite(n))return "∞";
  if(Math.abs(n)<1)return Number(n.toPrecision(3)).toString();
- if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\\.0$/,"");
+ if(Math.abs(n)<1000)return n.toFixed(Math.abs(n)<100?1:0).replace(/\.0$/,"");
  const group=Math.floor(Math.log10(Math.abs(n))/3);
  if(group<suffixes.length)return (n/Math.pow(1000,group)).toFixed(2)+suffixes[group];
  return (n/Math.pow(10,group*3)).toPrecision(3)+"×10"+superscript(group*3);
