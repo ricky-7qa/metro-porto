@@ -132,7 +132,7 @@ body{background:radial-gradient(ellipse at 50% -24%,#26364a 0,#111a27 32%,#090d1
 .settings-toggle:hover,.settings-toggle[aria-expanded=true]{background:#24374d;border-color:#7899bd;transform:translateY(-1px)}
 .settings-menu{background:#121c2a;border-color:#40516a;backdrop-filter:blur(18px)}
 main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
-.section-nav{position:sticky;top:82px;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:7px;border:1px solid #29394c;border-radius:16px;background:rgba(13,20,31,.94);box-shadow:0 12px 30px #0004;backdrop-filter:blur(14px)}
+.section-nav{position:sticky;top:82px;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:7px;border:1px solid #29394c;border-radius:16px;background:rgba(13,20,31,.94);box-shadow:0 12px 30px #0004;backdrop-filter:blur(14px)}
 .nav-tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 9px;border:1px solid transparent;border-radius:11px;background:transparent;color:#91a0b5;font-size:10px;font-weight:900;letter-spacing:.09em;cursor:pointer;transition:all .18s}
 .nav-tab:hover{background:#1b2939;color:#e1ebf8}
 .nav-tab.active{border-color:#527f6b;background:linear-gradient(145deg,#1d392f,#172c2a);color:#c7ffdb;box-shadow:inset 0 1px #ffffff12,0 4px 14px #0003}
@@ -183,7 +183,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
   .settings-toggle{width:32px;height:32px;border-radius:10px;font-size:19px}
   .settings-menu{top:39px;min-width:162px}
   main{padding:12px 9px 30px}
-  .section-nav{top:68px;gap:4px;padding:5px;border-radius:13px}
+  .section-nav{top:68px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border-radius:13px}
   .nav-tab{flex-direction:column;gap:4px;padding:8px 2px 7px;border-radius:9px;font-size:8px;letter-spacing:.035em}
   .nav-symbol{font-size:14px}
   .nav-label{font-size:7px}
@@ -292,18 +292,19 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
       <div class="rate" id="moneyRate">+€1 / second</div>
     </div>
   </div>
-  <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settingsMenu">☰</button><div class="settings-menu" id="settingsMenu"><button class="leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button><button class="copy-stats-menu-button" id="openStats" type="button">◷ &nbsp; PURPLE CALCULATOR</button><button class="refresh-button" id="refreshPage" type="button">↻ &nbsp; REFRESH PAGE</button><button class="reset-button" id="resetProgress" type="button">↺ &nbsp; RESET PROGRESS</button></div></div>
+  <div class="header-actions"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Open Settings" title="Open Settings">⚙</button></div>
   <div class="event-banner" id="eventBanner"></div>
 </header>
 <div class="stats-overlay" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="stats-dialog"><h2 id="statsTitle">PURPLE TARGET CALCULATOR</h2><p class="stats-help">Enter how many Purple you want to own. The calculator estimates how long it will take at your current production, assuming you buy each Purple as soon as you can afford it.</p><label class="purple-target-label" for="purpleTarget">TARGET PURPLE</label><input class="purple-target-input" id="purpleTarget" type="number" min="0" max="100000" step="1" value="100" inputmode="numeric"><div class="purple-result" id="purpleEstimate" aria-live="polite">Enter a target and calculate.</div><p class="stats-help">Estimate uses your current Blue balance and Purple-to-Blue production. It assumes production multipliers stay constant and excludes future upgrades and random events.</p><div class="stats-actions"><button type="button" id="closeStats">CLOSE</button><button type="button" class="stats-copy" id="calculatePurple">CALCULATE</button></div></div></div>
 <main>
 
   <nav class="section-nav" role="tablist" aria-label="Game sections">
-    <button class="nav-tab active" id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="panel-play" tabindex="0" data-tab="play" data-title="Play" data-kicker="YOUR EMPIRE" data-description="Build your color chain, collect cash and keep your production growing." data-index="01"><span class="nav-symbol">◈</span><span class="nav-label">PLAY</span></button>
-    <button class="nav-tab" id="tab-upgrades" type="button" role="tab" aria-selected="false" aria-controls="panel-upgrades" tabindex="-1" data-tab="upgrades" data-title="Upgrades" data-kicker="OPTIMIZE" data-description="Invest in research, multipliers and permanent technologies." data-index="02"><span class="nav-symbol">✧</span><span class="nav-label">UPGRADES</span></button>
-    <button class="nav-tab" id="tab-progression" type="button" role="tab" aria-selected="false" aria-controls="panel-progression" tabindex="-1" data-tab="progression" data-title="Progression" data-kicker="LONG-TERM GOALS" data-description="Track milestones, unlock specializations and strengthen your legacy." data-index="03"><span class="nav-symbol">↗</span><span class="nav-label">PROGRESSION</span></button>
-    <button class="nav-tab" id="tab-challenges" type="button" role="tab" aria-selected="false" aria-controls="panel-challenges" tabindex="-1" data-tab="challenges" data-title="Challenges" data-kicker="TEST YOUR STRATEGY" data-description="Take on special runs and earn Prestige Points." data-index="04"><span class="nav-symbol">✦</span><span class="nav-label">CHALLENGES</span></button>
-    <button class="nav-tab" id="tab-stats" type="button" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1" data-tab="stats" data-title="Statistics" data-kicker="YOUR RECORD" data-description="Review your production history and lifetime achievements." data-index="05"><span class="nav-symbol">▥</span><span class="nav-label">STATS</span></button>
+    <button class="nav-tab active" id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="panel-play" tabindex="0" data-tab="play" data-title="Game" data-kicker="YOUR EMPIRE" data-description="Build your color chain, collect cash and grow your production." data-index="01"><span class="nav-symbol">◈</span><span class="nav-label">GAME</span></button>
+    <button class="nav-tab" id="tab-progression" type="button" role="tab" aria-selected="false" aria-controls="panel-progression" tabindex="-1" data-tab="progression" data-title="Progression" data-kicker="LONG-TERM GOALS" data-description="Unlock worlds, technologies, milestones and collection rewards." data-index="02"><span class="nav-symbol">↗</span><span class="nav-label">PROGRESSION</span></button>
+    <button class="nav-tab" id="tab-upgrades" type="button" role="tab" aria-selected="false" aria-controls="panel-upgrades" tabindex="-1" data-tab="upgrades" data-title="Upgrades" data-kicker="IMPROVE YOUR EMPIRE" data-description="Strengthen production with upgrades, synergies and permanent bonuses." data-index="03"><span class="nav-symbol">✧</span><span class="nav-label">UPGRADES</span></button>
+    <button class="nav-tab" id="tab-challenges" type="button" role="tab" aria-selected="false" aria-controls="panel-challenges" tabindex="-1" data-tab="challenges" data-title="Challenges & Events" data-kicker="SPECIAL ACTIVITIES" data-description="Complete daily goals, take on challenges and discover Golden Events." data-index="04"><span class="nav-symbol">✦</span><span class="nav-label">CHALLENGES</span></button>
+    <button class="nav-tab" id="tab-stats" type="button" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1" data-tab="stats" data-title="Statistics" data-kicker="YOUR RECORD" data-description="Review your production history, economy and lifetime achievements." data-index="05"><span class="nav-symbol">▥</span><span class="nav-label">STATISTICS</span></button>
+    <button class="nav-tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1" data-tab="settings" data-title="Settings" data-kicker="GAME PREFERENCES" data-description="Configure automation, open tools and manage your game." data-index="06"><span class="nav-symbol">⚙</span><span class="nav-label">SETTINGS</span></button>
   </nav>
   <div class="tab-heading">
     <div>
@@ -311,89 +312,83 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
       <h1 id="activeTitle">Play</h1>
       <p id="activeDescription">Build your color chain, collect cash and keep your production growing.</p>
     </div>
-    <div class="tab-counter" id="activeCounter">01 <span>/ 05</span></div>
+    <div class="tab-counter" id="activeCounter">01 <span>/ 06</span></div>
   </div>
   <section class="tab-panel active" id="panel-play" role="tabpanel" aria-labelledby="tab-play" data-tab-panel="play">
-  <h2 class="section-title">EVOLUTION LEVELS</h2>
-  <div class="levels" id="levels"></div>
-  <div class="info">Each level generates the level directly before it every second. Buying a higher level consumes units of the previous level.</div>
-
-  <section class="panel-section">
+    <h2 class="section-title">EVOLUTION LEVELS</h2>
+    <div class="levels" id="levels"></div>
+    <div class="info">Each level generates the level directly before it every second. Buying a higher level consumes units of the previous level.</div>
+<section class="panel-section">
     <h2 class="section-title">PRODUCTION PER SECOND</h2>
     <div class="production-grid" id="productionRates"></div>
   </section>
-  <section class="panel-section">
-    <h2 class="section-title">DAILY MISSIONS</h2>
-    <div id="dailyMissions"></div>
   </section>
-  <section class="panel-section"><h2 class="section-title">DAILY BINGO</h2><div class="feature-desc">Complete objectives, claim lines for Challenge Tokens and finish the board for a bonus.</div><div id="dailyBingo"></div></section>
-  <section class="panel-section"><h2 class="section-title">SPECIAL GOLDEN EVENTS</h2><div class="feature-desc">Discover special events and collect their rewards.</div><div id="specialEvents"></div></section>
-  </section>
-  <section class="tab-panel" id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" aria-hidden="true" data-tab-panel="upgrades">
-  <section class="panel-section">
-    <h2 class="section-title">RESEARCH TREE</h2>
-    <div class="panel-grid" id="researchTree"></div>
-  </section>
-  <section class="panel-section">
-    <h2 class="section-title">GLOBAL MULTIPLIERS</h2>
-    <div class="panel-grid" id="multipliers"></div>
-  </section>
-  <section class="panel-section">
-    <h2 class="section-title">PRESTIGE SHOP</h2>
-    <div class="feature-desc">Spend Prestige Points on permanent upgrades. These upgrades survive every Prestige reset.</div>
-    <div id="prestigeShop"></div>
-  </section>
-  <section class="panel-section">
-    <h2 class="section-title">FUSION LAB</h2>
-    <div class="feature-desc">Unlock the Fusion Lab by reaching Purple. Spend Purple to develop permanent technologies that survive Prestige.</div>
-    <div id="fusionLab"></div>
-  </section>
-  <section class="panel-section"><h2 class="section-title">PERMANENT TECHNOLOGY TREE</h2><div class="feature-desc">Spend Challenge Tokens on connected research paths. Every technology is permanent and survives resets.</div><div id="technologyTree"></div></section>
-  <section class="panel-section"><h2 class="section-title">AUTO BUYER CONFIGURATION</h2><div class="feature-desc">Choose what gets purchased automatically, set a spending reserve and arrange color priorities.</div><div id="automationSettings"></div></section>
-  </section>
+
   <section class="tab-panel" id="panel-progression" role="tabpanel" aria-labelledby="tab-progression" aria-hidden="true" data-tab-panel="progression">
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">MILESTONES</h2>
     <div id="milestones"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">PURPLE MILESTONES</h2>
     <div class="feature-desc">Permanent rewards based on your highest-ever Purple total. Spending Purple and Prestige will not remove unlocked rewards.</div>
     <div id="purpleMilestones"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">NEW WORLDS</h2>
     <div class="feature-desc">Unlock universes by reaching lifetime Purple milestones. Switch worlds at any time without resetting or losing your run.</div>
     <div id="worldSelector"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section"><h2 class="section-title">PERMANENT TECHNOLOGY TREE</h2><div class="feature-desc">Spend Challenge Tokens on connected research paths. Every technology is permanent and survives resets.</div><div id="technologyTree"></div></section>
+<section class="panel-section">
+    <h2 class="section-title">ACHIEVEMENTS</h2>
+    <div id="achievements"></div>
+  </section>
+<section class="panel-section"><h2 class="section-title">ACHIEVEMENT SETS</h2><div class="feature-desc">Complete every achievement in a collection to unlock an additional permanent bonus.</div><div id="achievementSets"></div></section>
+<section class="panel-section">
+    <h2 class="section-title">COLLECTION BOOK</h2>
+    <div class="feature-desc">A permanent record of your colors, worlds, technologies, artifacts, challenges and Golden Events.</div>
+    <div id="collectionBook"></div>
+  </section>
+  </section>
+
+  <section class="tab-panel" id="panel-upgrades" role="tabpanel" aria-labelledby="tab-upgrades" aria-hidden="true" data-tab-panel="upgrades">
+<section class="panel-section">
+    <h2 class="section-title">RESEARCH TREE</h2>
+    <div class="panel-grid" id="researchTree"></div>
+  </section>
+<section class="panel-section">
+    <h2 class="section-title">GLOBAL MULTIPLIERS</h2>
+    <div class="panel-grid" id="multipliers"></div>
+  </section>
+<section class="panel-section">
+    <h2 class="section-title">PRESTIGE SHOP</h2>
+    <div class="feature-desc">Spend Prestige Points on permanent upgrades. These upgrades survive every Prestige reset.</div>
+    <div id="prestigeShop"></div>
+  </section>
+<section class="panel-section">
+    <h2 class="section-title">FUSION LAB</h2>
+    <div class="feature-desc">Unlock the Fusion Lab by reaching Purple. Spend Purple to develop permanent technologies that survive Prestige.</div>
+    <div id="fusionLab"></div>
+  </section>
+<section class="panel-section">
     <h2 class="section-title">COLOR ASCENSION</h2>
     <div class="feature-desc">Master all 13 milestones for a color to unlock one permanent Ascension specialization. Your choice survives Prestige and never resets your colors.</div>
     <div id="colorAscension"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">COLOR SYNERGIES</h2>
     <div class="feature-desc">Reach the required lifetime color totals to unlock permanent combinations. Spending colors later will not remove a Synergy.</div>
     <div id="colorSynergies" class="synergy-grid"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">COSMIC ARTIFACTS</h2>
     <div class="feature-desc">Earn artifacts through milestones, challenges and long-term progress. Collect them permanently, then equip up to three for their bonuses.</div>
     <div class="artifact-slot-line" id="artifactSlots">EQUIPPED · 0 / 3 SLOTS</div>
     <div id="artifactCollection" class="artifact-grid"></div>
   </section>
-  <section class="panel-section"><h2 class="section-title">ARTIFACT FORGE</h2><div class="feature-desc">Spend Artifact Shards to craft up to three permanent upgrades for each collected artifact.</div><div id="artifactForge"></div></section>
-  <section class="panel-section">
-    <h2 class="section-title">ACHIEVEMENTS</h2>
-    <div id="achievements"></div>
-  </section>
-  <section class="panel-section"><h2 class="section-title">ACHIEVEMENT SETS</h2><div class="feature-desc">Complete every achievement in a collection to unlock an additional permanent bonus.</div><div id="achievementSets"></div></section>
-  <section class="panel-section">
-    <h2 class="section-title">COLLECTION BOOK</h2>
-    <div class="feature-desc">A permanent record of your colors, worlds, technologies, artifacts, challenges and Golden Events.</div>
-    <div id="collectionBook"></div>
-  </section>
-  <section class="panel-section">
+<section class="panel-section"><h2 class="section-title">ARTIFACT FORGE</h2><div class="feature-desc">Spend Artifact Shards to craft up to three permanent upgrades for each collected artifact.</div><div id="artifactForge"></div></section>
+<section class="panel-section">
     <h2 class="section-title">REBIRTH</h2>
     <div class="feature-card">
       <div class="feature-title">A new beginning. A stronger future.</div>
@@ -407,7 +402,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     <div class="fusion-heading">REBIRTH RESEARCH · SPEND AVAILABLE CORES</div><div id="rebirthResearch"></div>
     <div class="fusion-heading">REBIRTH HISTORY</div><div id="rebirthHistory"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">PRESTIGE</h2>
     <div class="feature-card">
       <div class="feature-title">Permanent production bonus</div>
@@ -418,16 +413,24 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
     </div>
   </section>
   </section>
+
   <section class="tab-panel" id="panel-challenges" role="tabpanel" aria-labelledby="tab-challenges" aria-hidden="true" data-tab-panel="challenges">
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">CHALLENGE MODE</h2>
     <div class="feature-desc">Take on special runs with restrictions. Progress is counted from when you start each challenge, and your normal progress is never reset.</div>
     <div id="challengeBoard"></div>
   </section>
-  <section class="panel-section"><h2 class="section-title">CHALLENGE TOKEN RESEARCH</h2><div class="feature-desc">Spend permanent Challenge Tokens on production, cost and offline-progress improvements.</div><div id="challengeTokenShop"></div></section>
+<section class="panel-section"><h2 class="section-title">CHALLENGE TOKEN RESEARCH</h2><div class="feature-desc">Spend permanent Challenge Tokens on production, cost and offline-progress improvements.</div><div id="challengeTokenShop"></div></section>
+<section class="panel-section">
+    <h2 class="section-title">DAILY MISSIONS</h2>
+    <div id="dailyMissions"></div>
   </section>
+<section class="panel-section"><h2 class="section-title">DAILY BINGO</h2><div class="feature-desc">Complete objectives, claim lines for Challenge Tokens and finish the board for a bonus.</div><div id="dailyBingo"></div></section>
+<section class="panel-section"><h2 class="section-title">SPECIAL GOLDEN EVENTS</h2><div class="feature-desc">Discover special events and collect their rewards.</div><div id="specialEvents"></div></section>
+  </section>
+
   <section class="tab-panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" aria-hidden="true" data-tab-panel="stats">
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">PRODUCTION DASHBOARD</h2>
     <div class="feature-card">
       <div class="feature-title">Recent cash production</div>
@@ -435,16 +438,35 @@ main{width:min(1120px,100%);margin:0 auto;padding:18px 18px 42px}
       <div class="chart-legend"><span>Older</span><span>Latest</span></div>
     </div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
     <h2 class="section-title">GLOBAL STATISTICS</h2>
     <div id="statistics"></div>
   </section>
-  <section class="panel-section">
+<section class="panel-section">
    <h2 class="section-title">BALANCE &amp; ECONOMY CHECK</h2>
    <div class="feature-desc">A live diagnostic of resource flow, purchase costs and estimated time to afford each next action. It never changes your game state.</div>
    <div id="economyDiagnostics"></div>
   </section>
   </section>
+
+  <section class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" data-tab-panel="settings">
+<section class="panel-section"><h2 class="section-title">AUTO BUYER CONFIGURATION</h2><div class="feature-desc">Choose what gets purchased automatically, set a spending reserve and arrange color priorities.</div><div id="automationSettings"></div></section>
+    <section class="panel-section">
+      <h2 class="section-title">PURPLE TARGET CALCULATOR</h2>
+      <div class="feature-desc">Estimate how long it may take to reach a Purple target using your current production.</div>
+      <button class="feature-button" id="openStats" type="button">OPEN PURPLE CALCULATOR</button>
+    </section>
+    <section class="panel-section">
+      <h2 class="section-title">GAME CONTROLS</h2>
+      <div class="feature-desc">Refresh the game, leave an active challenge or reset all saved progress.</div>
+      <div class="panel-grid">
+        <button class="feature-button refresh-button" id="refreshPage" type="button">REFRESH PAGE</button>
+        <button class="feature-button leave-challenge-button" id="leaveChallenge" type="button">LEAVE CHALLENGE</button>
+        <button class="feature-button reset-button" id="resetProgress" type="button">RESET PROGRESS</button>
+      </div>
+    </section>
+  </section>
+
 </main>
 <div class="offline-overlay" id="offlineOverlay">
  <div class="offline-card">
@@ -1471,7 +1493,7 @@ function activateGameTab(key,moveFocus=false){
  document.getElementById("activeKicker").textContent=selected.dataset.kicker;
  document.getElementById("activeTitle").textContent=selected.dataset.title;
  document.getElementById("activeDescription").textContent=selected.dataset.description;
- document.getElementById("activeCounter").innerHTML=selected.dataset.index+' <span>/ 05</span>';
+ document.getElementById("activeCounter").innerHTML=selected.dataset.index+' <span>/ '+String(gameTabs.length).padStart(2,"0")+'</span>';
  if(moveFocus)selected.focus();
 }
 gameTabs.forEach((button,index)=>{
@@ -1490,16 +1512,8 @@ gameTabs.forEach((button,index)=>{
 
 document.getElementById("prestigeButton").addEventListener("click",prestige);
 document.getElementById("rebirthButton").addEventListener("click",rebirth);
-const settingsToggle=document.getElementById("settingsToggle"),settingsMenu=document.getElementById("settingsMenu");
-settingsToggle.addEventListener("click",()=>{
- const open=settingsMenu.classList.toggle("open");
- settingsToggle.setAttribute("aria-expanded",String(open));
-});
-document.addEventListener("click",e=>{
- if(!settingsMenu.contains(e.target)&&!settingsToggle.contains(e.target)){
-  settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");
- }
-});
+const settingsToggle=document.getElementById("settingsToggle");
+settingsToggle.addEventListener("click",()=>activateGameTab("settings"));
 const statsOverlay=document.getElementById("statsOverlay"),purpleTarget=document.getElementById("purpleTarget"),purpleEstimate=document.getElementById("purpleEstimate");
 function estimatePurpleTime(target){
  const goal=Math.ceil(target),start=Math.max(0,owned[6]);
@@ -1553,15 +1567,14 @@ function calculatePurple(){
  purpleEstimate.textContent=remaining+" more Purple · "+formatDuration(seconds);
 }
 document.getElementById("openStats").addEventListener("click",()=>{
- purpleTarget.value="100";calculatePurple();statsOverlay.classList.add("open");
- settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");purpleTarget.focus();
+ purpleTarget.value="100";calculatePurple();statsOverlay.classList.add("open");purpleTarget.focus();
 });
 document.getElementById("closeStats").addEventListener("click",()=>statsOverlay.classList.remove("open"));
 statsOverlay.addEventListener("click",e=>{if(e.target===statsOverlay)statsOverlay.classList.remove("open");});
 document.getElementById("calculatePurple").addEventListener("click",calculatePurple);
 purpleTarget.addEventListener("keydown",e=>{if(e.key==="Enter")calculatePurple();});
 document.getElementById("refreshPage").addEventListener("click",()=>location.reload());
-document.getElementById("leaveChallenge").addEventListener("click",()=>{leaveChallenge();settingsMenu.classList.remove("open");settingsToggle.setAttribute("aria-expanded","false");});
+document.getElementById("leaveChallenge").addEventListener("click",leaveChallenge);
 document.getElementById("resetProgress").addEventListener("click",()=>{
  if(!confirm("Are you sure you want to delete ALL progress? This cannot be undone."))return;
  localStorage.removeItem("mergeSaveV2");
